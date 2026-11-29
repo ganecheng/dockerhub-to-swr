@@ -2,7 +2,7 @@
 
 > 本文件统计本仓库中所有 Dockerfile、GitHub Actions workflow 和 shell 脚本引用的开源组件版本号。
 >
-> 最后更新：2026-11-27
+> 最后更新：2026-11-30
 
 ---
 
@@ -13,9 +13,9 @@
 | Ubuntu (stonking)              | `stonking-20261117.1`            | `stonking-20261117.1` (已是最新) | `stonking-20261117.1` (已是最新) | `stonking-20261117.1` (已是最新) | https://github.com/docker-library/official-images/blob/master/library/ubuntu | `ubuntu/Dockerfile`                                                                                                                                                                               | Ubuntu 26.10 基础镜像                                                          |
 | pytorch/pytorch                | `2.15.0-cuda13.4-cudnn9-runtime` | `2.15.0` (已是最新)   | `2.15.0` (已是最新)   | `2.15.0` (已是最新)   | https://github.com/pytorch/pytorch/releases                                  | `pytorch/Dockerfile`                                                                                                                                                                              | PyTorch 官方运行时基础镜像 (Ubuntu 24.04 + Python 3.12 + torch/CUDA 13.4 预装) |
 | Windows Server Core (ltsc2025) | `ltsc2025`                       | `ltsc2025` (已是最新) | `ltsc2025` (已是最新) | `ltsc2025` (已是最新) | https://hub.docker.com/r/amitie10g/visualstudio2022-workload-vctools/tags    | `windows/Dockerfile` (via `amitie10g/visualstudio2022-workload-vctools`)                                                                                                                          | Windows 构建基础镜像                                                           |
-| 自建 Ubuntu 镜像               | `20261120_150103`                | -                     | -                     | -                     | https://github.com/users/ganecheng/packages/container/package/ubuntu         | `k3s/Dockerfile`, `dumbproxy/Dockerfile`, `mirrorproxy/Dockerfile`, `download_file/Dockerfile`, `gitea-runner-ubuntu/Dockerfile`, `ttyd/Dockerfile`, `audio-cpp/Dockerfile`, `unbound/Dockerfile` | 基于 `ubuntu/Dockerfile` 构建的内部镜像 (x86_64 / aarch64 双架构)              |
-| 自建 Windows 镜像              | `20261120_150116`                | -                     | -                     | -                     | https://github.com/users/ganecheng/packages/container/package/windows        | `gitea-runner-windows/Dockerfile` (`Dockerfile.flutter` / `Dockerfile.godot` / `Dockerfile.rust` 经 `BASE_IMAGE` 继承)                                                                            | 基于 `windows/Dockerfile` 构建的内部镜像                                       |
-| 自建 PyTorch 镜像              | `20261120_150130`                | -                     | -                     | -                     | https://github.com/users/ganecheng/packages/container/package/pytorch        | `comfyui/Dockerfile`                                                                                                                                                                              | 基于 `pytorch/Dockerfile` 构建的内部镜像                                       |
+| 自建 Ubuntu 镜像               | `20261127_150040`                | -                     | -                     | -                     | https://github.com/users/ganecheng/packages/container/package/ubuntu         | `k3s/Dockerfile`, `dumbproxy/Dockerfile`, `mirrorproxy/Dockerfile`, `download_file/Dockerfile`, `gitea-runner-ubuntu/Dockerfile`, `ttyd/Dockerfile`, `audio-cpp/Dockerfile`, `unbound/Dockerfile` | 基于 `ubuntu/Dockerfile` 构建的内部镜像 (x86_64 / aarch64 双架构)              |
+| 自建 Windows 镜像              | `20261127_150052`                | -                     | -                     | -                     | https://github.com/users/ganecheng/packages/container/package/windows        | `gitea-runner-windows/Dockerfile` (`Dockerfile.flutter` / `Dockerfile.godot` / `Dockerfile.rust` 经 `BASE_IMAGE` 继承)                                                                            | 基于 `windows/Dockerfile` 构建的内部镜像                                       |
+| 自建 PyTorch 镜像              | `20261127_150105`                | -                     | -                     | -                     | https://github.com/users/ganecheng/packages/container/package/pytorch        | `comfyui/Dockerfile`                                                                                                                                                                              | 基于 `pytorch/Dockerfile` 构建的内部镜像                                       |
 
 ---
 
@@ -44,14 +44,14 @@
 
 | 组件               | 版本                      | MAJOR 最新版本       | MINOR 最新版本       | PATCH 最新版本       | 查询地址                                                                   | 引用文件                                                                                                                                                     | 说明                        |
 |--------------------|---------------------------|----------------------|----------------------|----------------------|----------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------|
-| Gitea Runner       | `6.0.1`                   | `6.0.1` (已是最新) | `6.0.1` (已是最新) | `6.0.1` (已是最新) | https://gitea.com/gitea/runner/releases                                    | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                          | CI/CD Runner                |
+| Gitea Runner       | `6.0.1`                   | `6.1.0`              | `6.0.1` (已是最新) | `6.0.1` (已是最新) | https://gitea.com/gitea/runner/releases                                    | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                          | CI/CD Runner                |
 | Node.js            | `26.13.1`                 | `26.13.1` (已是最新) | `26.13.1` (已是最新) | `26.13.1` (已是最新) | https://nodejs.org/dist/index.json                                         | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                          | JavaScript 运行时           |
-| Qwen Code          | `0.28.7`                  | `0.28.7` (已是最新) | `0.28.7` (已是最新) | `0.28.7` (已是最新) | https://registry.npmjs.org/@qwen-code/qwen-code                            | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                          | 终端 AI 编码助手            |
+| Qwen Code          | `0.28.7`                  | `0.29.1`             | `0.28.7` (已是最新) | `0.28.7` (已是最新) | https://registry.npmjs.org/@qwen-code/qwen-code                            | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                          | 终端 AI 编码助手            |
 | kubectl            | `1.37.3`                  | `1.37.3` (已是最新) | `1.37.3` (已是最新) | `1.37.3` (已是最新) | https://dl.k8s.io/release/stable.txt                                       | `gitea-runner-ubuntu/Dockerfile`                                                                                                                             | Kubernetes 命令行工具       |
 | Helm               | `4.3.2`                   | `4.3.2` (已是最新)   | `4.3.2` (已是最新)   | `4.3.2` (已是最新)   | https://github.com/helm/helm/releases                                      | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                                                                                                           | Kubernetes 包管理器         |
 | GitHub CLI         | `2.106.0`                 | `2.106.0` (已是最新) | `2.106.0` (已是最新) | `2.106.0` (已是最新) | https://github.com/cli/cli/releases                                        | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                          | GitHub 命令行工具           |
 | Gitea CLI          | `0.16.0`                  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | https://gitea.com/gitea/tea/releases                                       | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                          | Gitea 命令行工具            |
-| Rust               | `1.96.0`                  | `1.100.0`            | `1.96.1`             | `1.96.1`             | https://static.rust-lang.org/dist/                                         | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-windows/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-windows/modules/rust.sh` | Rust 工具链                 |
+| Rust               | `1.96.0`                  | `1.100.1`            | `1.96.1`             | `1.96.1`             | https://static.rust-lang.org/dist/                                         | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-windows/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-windows/modules/rust.sh` | Rust 工具链                 |
 | cargo-packager     | `0.11.8`                  | `0.11.8` (已是最新)  | `0.11.8` (已是最新)  | `0.11.8` (已是最新)  | https://crates.io/crates/cargo-packager                                    | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-windows/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-windows/modules/rust.sh` | Windows/Linux 打包工具      |
 | NSIS               | `3.9`                     | `3.13`               | `3.13`               | `3.9` (已是最新)     | https://github.com/tauri-apps/binary-releases/releases                     | `gitea-runner-windows/modules/common.sh`                                                                                                                     | Windows 安装包制作工具      |
 | ApplicationID 插件 | `nsis-plugins-v0`         | -                    | -                    | -                    | https://github.com/tauri-apps/binary-releases/releases/tag/nsis-plugins-v0 | `gitea-runner-windows/modules/common.sh`                                                                                                                     | NSIS 应用 ID 插件           |
@@ -184,7 +184,7 @@
 ## 12. 镜像构建依赖与触发顺序 (Phase)
 
 > 下游 Dockerfile 通过 timestamp tag 硬编码引用上游镜像
-> （如 `20261120_150103`）。
+> （如 `20261127_150040`）。
 > Phase 1 构建成功后会自动创建 PR 更新下游 Dockerfile 的 FROM tag（分支 `auto/update-*-base`）。
 > 两个 Phase 的 GitHub `schedule` 已移除（定时队列拥堵导致触发不准时），
 > 改由 gsc-config 仓库的 Gitea 工作流
@@ -248,11 +248,13 @@
   → 上游 `v1.8.1`，1.7 线为 `v1.7.3`）、Rust（`1.96.0` → `1.96.1`）、
   nsis_tauri_utils（`0.2.1` → `0.2.2`，
   MAJOR 列为 `0.6.1`）。
+- 已锁定所在版本线最新、但上游已开出新版本线的组件：Gitea Runner
+  （`6.0.1`，6.0 线最新；上游已发布 `6.1.0`）、Qwen Code（`0.28.7`，0.28
+  线最新；上游已发布 `0.29.1`）。
 - 其余组件与上游最新 GA 一致：pytorch/pytorch `2.15.0`、Helm `4.3.2`、
-  Node.js `26.13.1`、Gitea Runner `6.0.1`、Gitea CLI `0.16.0`、
-  Qwen Code `0.28.7`、GitHub CLI `2.106.0`、kubectl `1.37.3`、
-  cargo-packager `0.11.8`、JMeter `5.6.3`、Godot `4.7.2`、dumbproxy
-  `1.52.3`、ttyd `1.7.7`、audio.cpp `v0.9.6`、ComfyUI `v0.46.0` 等；
+  Node.js `26.13.1`、Gitea CLI `0.16.0`、GitHub CLI `2.106.0`、
+  kubectl `1.37.3`、cargo-packager `0.11.8`、JMeter `5.6.3`、Godot `4.7.2`、
+  dumbproxy `1.52.3`、ttyd `1.7.7`、audio.cpp `v0.9.6`、ComfyUI `v0.46.0` 等；
   GitHub Actions 均使用主版本浮标签。
 - `torchcodec` `0.17.*` 以通配补丁位锁定，构建时自动取该版本线最新补丁，无需手动跟进；
   `torch` / `torchvision` / `torchaudio` 由 `pytorch/pytorch` 基镜像提供，跟随基镜像 tag 变更。
@@ -282,12 +284,12 @@
   上游 `1.7.2` 计。上游 `1.7` 线最新为 `1.7.3`，并已发布 `1.8.1`
   （MAJOR 列），自建修复版尚未跟进。
 - Rust 扩展镜像的 Rust 工具链锁定 `1.96.0`（与项目的 `rust-toolchain.toml`
-  对齐），上游 stable 已发布 `1.100.0`，1.96 线另有补丁版 `1.96.1`；
+  对齐），上游 stable 已发布 `1.100.1`，1.96 线另有补丁版 `1.96.1`；
   cargo-packager `0.11.8` 的 NSIS 缓存固定使用 NSIS `3.9`，虽然上游已有
   `3.13`，升级 cargo-packager 前不宜单独调整缓存版本。Linux 侧 AppImage 工具
   使用上游 `continuous` / `apprun-old` 滚动产物，无固定版本号。
-- 自建基础镜像的引用 tag 已同步为 `20261120_150103`（ubuntu）、
-  `20261120_150130`（pytorch）与 `20261120_150116`（windows），与各下游
+- 自建基础镜像的引用 tag 已同步为 `20261127_150040`（ubuntu）、
+  `20261127_150105`（pytorch）与 `20261127_150052`（windows），与各下游
   Dockerfile 的 `FROM` 保持一致；下次 Phase 1 构建后由自动 PR 更新。
 - AI 模型项目通过 git commit hash 或 tag 锁定代码版本，具体依赖（如 `requirements.txt`）在构建时从上游仓库动态拉取。
 - 本仓库不存在 `requirements.txt`、`package.json`、`pom.xml`、`go.mod` 等传统依赖声明文件。
