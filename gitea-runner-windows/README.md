@@ -39,12 +39,12 @@ gitea-runner-windows/               ← 基础镜像
 
 ## 镜像列表
 
-| 镜像名称                       | Dockerfile           | 包含组件                                                                                           | Runner 标签                                   |
-|--------------------------------|----------------------|----------------------------------------------------------------------------------------------------|-----------------------------------------------|
-| `gitea-runner-windows`         | `Dockerfile`         | windows 全部组件 + Node.js 26.13.1 + Qwen Code + Python 3 (Chocolatey) + Gitea Runner 6.0.1        | `windows-latest,windows-2022`                 |
-| `gitea-runner-windows-flutter` | `Dockerfile.flutter` | + Flutter 3.50.0 (仅 Windows 桌面)                                                                 | `windows-latest,windows-2022,windows-flutter` |
-| `gitea-runner-windows-godot`   | `Dockerfile.godot`   | + 7-Zip + Godot 4.7.2 (Windows 桌面 + Web 导出模板)                                                | `windows-latest,windows-2022,windows-godot`   |
-| `gitea-runner-windows-rust`    | `Dockerfile.rust`    | + Rust 1.96.0 (rustfmt/clippy) + cargo-packager 0.11.8 + NSIS 3.09 缓存 + vcvars64 环境            | `windows-latest,windows-2022,windows-rust`    |
+| 镜像名称                         | Dockerfile             | 包含组件                                                                                             | Runner 标签                                     |
+|----------------------------------|------------------------|------------------------------------------------------------------------------------------------------|-------------------------------------------------|
+| `gitea-runner-windows`           | `Dockerfile`           | windows 全部组件 + Node.js 26.13.1 + Qwen Code + Python 3 (Chocolatey) + Gitea Runner 6.1.0          | `windows-latest,windows-2022`                   |
+| `gitea-runner-windows-flutter`   | `Dockerfile.flutter`   | + Flutter 3.50.0 (仅 Windows 桌面)                                                                   | `windows-latest,windows-2022,windows-flutter`   |
+| `gitea-runner-windows-godot`     | `Dockerfile.godot`     | + 7-Zip + Godot 4.7.2 (Windows 桌面 + Web 导出模板)                                                  | `windows-latest,windows-2022,windows-godot`     |
+| `gitea-runner-windows-rust`      | `Dockerfile.rust`      | + Rust 1.100.1 (rustfmt/clippy) + cargo-packager 0.11.8 + NSIS 3.13 缓存 + vcvars64 环境             | `windows-latest,windows-2022,windows-rust`      |
 
 > windows 已包含：Windows Server Core ltsc2025 + VS Build Tools 2022 (MSVC v143, Windows SDK, CMake) + Git for
 > Windows（Chocolatey 最新版，含 Git Bash）+ NuGet + PowerShell 7
@@ -56,7 +56,7 @@ gitea-runner-windows/               ← 基础镜像
 > 镜像内已提供 `godot` 命令（`C:\opt\bin\godot` 包装脚本），以及 `GODOT_BIN`、
 > `GODOT_EXPORT_TEMPLATES_DIR` 两个环境变量。
 
-> `rust` 扩展预装 Rust 1.96.0（rustfmt/clippy）、CMake + Ninja、cargo-packager 0.11.8 与 NSIS 3.09 缓存，
+> `rust` 扩展预装 Rust 1.100.1（rustfmt/clippy）、CMake + Ninja、cargo-packager 0.11.8 与 NSIS 3.13 缓存，
 > 并把 `vcvars64` 的 MSVC 环境（`PATH`/`INCLUDE`/`LIB` 等）写入机器级变量；版本可分别用
 > 构建参数 `RUST_VERSION`、`CARGO_PACKAGER_VERSION` 覆盖。NSIS 缓存位于
 > `%LOCALAPPDATA%\.cargo-packager\NSIS`，job 内首次 `cargo packager` 不再访问 GitHub。

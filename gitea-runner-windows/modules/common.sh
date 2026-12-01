@@ -438,9 +438,9 @@ function install_nsis_cache() {
   rm -rf "$nsis_root" "$tmp_dir"
   mkdir -p "$tmp_dir" "$nsis_root"
 
-  curl "https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.9/nsis-3.09.zip" -o "$tmp_dir/nsis.zip"
+  curl "https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.13/nsis-3.13.zip" -o "$tmp_dir/nsis.zip"
   pwsh -NoProfile -Command "Expand-Archive -Path 'C:/tmp/nsis-install/nsis.zip' -DestinationPath 'C:/tmp/nsis-install/nsis' -Force"
-  cp -a "$tmp_dir/nsis/nsis-3.09/." "$nsis_root/"
+  cp -a "$tmp_dir/nsis/nsis-3.13/." "$nsis_root/"
 
   curl "https://github.com/tauri-apps/binary-releases/releases/download/nsis-plugins-v0/NSIS-ApplicationID.zip" -o "$tmp_dir/applicationid.zip"
   pwsh -NoProfile -Command "Expand-Archive -Path 'C:/tmp/nsis-install/applicationid.zip' -DestinationPath 'C:/tmp/nsis-install/applicationid' -Force"
@@ -455,8 +455,13 @@ function install_nsis_cache() {
   fi
   cp -f "$appid_dll" "$nsis_root/Plugins/x86-unicode/ApplicationID.dll"
 
-  curl "https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.2.1/nsis_tauri_utils.dll" \
-    -o "$nsis_root/Plugins/x86-unicode/nsis_tauri_utils.dll"
+  # 0.6.1 起 release 资产为整包 zip（含 amd64-unicode/x86-ansi/x86-unicode 三架构 dll），
+  # 不再提供单 dll 下载，解压后取 x86-unicode 版本
+  curl "https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.6.1/nsis_tauri_utils.zip" \
+    -o "$tmp_dir/nsis_tauri_utils.zip"
+  pwsh -NoProfile -Command "Expand-Archive -Path 'C:/tmp/nsis-install/nsis_tauri_utils.zip' -DestinationPath 'C:/tmp/nsis-install/nsis_tauri_utils' -Force"
+  cp -f "$tmp_dir/nsis_tauri_utils/Plugins/x86-unicode/nsis_tauri_utils.dll" \
+    "$nsis_root/Plugins/x86-unicode/nsis_tauri_utils.dll"
 
   local file
   for file in "${required_files[@]}"; do
