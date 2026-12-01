@@ -42,25 +42,32 @@
 
 ## 3. Gitea Runner & CI/CD 工具
 
-| 组件                 | 版本                        | MAJOR 最新版本         | MINOR 最新版本         | PATCH 最新版本         | 查询地址                                                                     | 引用文件                                                                                                                                                       | 说明                          |
-|----------------------|-----------------------------|------------------------|------------------------|------------------------|------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------|
-| Gitea Runner         | `6.1.0`                     | `6.1.0` (已是最新)     | `6.1.0` (已是最新)     | `6.1.0` (已是最新)     | https://gitea.com/gitea/runner/releases                                      | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                            | CI/CD Runner                  |
-| Node.js              | `26.13.1`                   | `26.13.1` (已是最新)   | `26.13.1` (已是最新)   | `26.13.1` (已是最新)   | https://nodejs.org/dist/index.json                                           | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                            | JavaScript 运行时             |
-| Qwen Code            | `0.29.1`                    | `0.29.1` (已是最新)    | `0.29.1` (已是最新)    | `0.29.1` (已是最新)    | https://registry.npmjs.org/@qwen-code/qwen-code                              | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                            | 终端 AI 编码助手              |
-| kubectl              | `1.37.3`                    | `1.37.3` (已是最新)    | `1.37.3` (已是最新)    | `1.37.3` (已是最新)    | https://dl.k8s.io/release/stable.txt                                         | `gitea-runner-ubuntu/Dockerfile`                                                                                                                               | Kubernetes 命令行工具         |
-| Helm                 | `4.3.2`                     | `4.3.2` (已是最新)     | `4.3.2` (已是最新)     | `4.3.2` (已是最新)     | https://github.com/helm/helm/releases                                        | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                                                                                                             | Kubernetes 包管理器           |
-| GitHub CLI           | `2.106.0`                   | `2.106.0` (已是最新)   | `2.106.0` (已是最新)   | `2.106.0` (已是最新)   | https://github.com/cli/cli/releases                                          | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                            | GitHub 命令行工具             |
-| Gitea CLI            | `0.16.0`                    | `0.16.0` (已是最新)    | `0.16.0` (已是最新)    | `0.16.0` (已是最新)    | https://gitea.com/gitea/tea/releases                                         | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                            | Gitea 命令行工具              |
-| Rust                 | `1.100.1`                   | `1.100.1` (已是最新)   | `1.100.1` (已是最新)   | `1.100.1` (已是最新)   | https://static.rust-lang.org/dist/                                           | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-windows/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-windows/modules/rust.sh`   | Rust 工具链                   |
-| cargo-packager       | `0.11.8`                    | `0.11.8` (已是最新)    | `0.11.8` (已是最新)    | `0.11.8` (已是最新)    | https://crates.io/crates/cargo-packager                                      | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-windows/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-windows/modules/rust.sh`   | Windows/Linux 打包工具        |
-| NSIS                 | `3.13`                      | `3.13` (已是最新)      | `3.13` (已是最新)      | `3.13` (已是最新)      | https://github.com/tauri-apps/binary-releases/releases                       | `gitea-runner-windows/modules/common.sh`                                                                                                                       | Windows 安装包制作工具        |
-| ApplicationID 插件   | `nsis-plugins-v0`           | -                      | -                      | -                      | https://github.com/tauri-apps/binary-releases/releases/tag/nsis-plugins-v0   | `gitea-runner-windows/modules/common.sh`                                                                                                                       | NSIS 应用 ID 插件             |
-| nsis_tauri_utils     | `0.6.1`                     | `0.6.1` (已是最新)     | `0.6.1` (已是最新)     | `0.6.1` (已是最新)     | https://github.com/tauri-apps/nsis-tauri-utils/releases                      | `gitea-runner-windows/modules/common.sh`                                                                                                                       | NSIS Tauri 工具插件           |
-| AppImage 打包工具    | `continuous / apprun-old`   | -                      | -                      | -                      | https://github.com/linuxdeploy/linuxdeploy-plugin-appimage/releases          | `gitea-runner-ubuntu/modules/common.sh`                                                                                                                        | AppRun/linuxdeploy 工具缓存   |
+| 组件                       | 版本                              | MAJOR 最新版本               | MINOR 最新版本               | PATCH 最新版本               | 查询地址                                                                           | 引用文件                                                                                                                                                             | 说明                                                                       |
+|----------------------------|-----------------------------------|------------------------------|------------------------------|------------------------------|------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| Gitea Runner               | `6.1.0`                           | `6.1.0` (已是最新)           | `6.1.0` (已是最新)           | `6.1.0` (已是最新)           | https://gitea.com/gitea/runner/releases                                            | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | CI/CD Runner                                                               |
+| Node.js                    | `26.13.1`                         | `26.13.1` (已是最新)         | `26.13.1` (已是最新)         | `26.13.1` (已是最新)         | https://nodejs.org/dist/index.json                                                 | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | JavaScript 运行时                                                          |
+| Qwen Code                  | `0.29.1`                          | `0.29.1` (已是最新)          | `0.29.1` (已是最新)          | `0.29.1` (已是最新)          | https://registry.npmjs.org/@qwen-code/qwen-code                                    | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | 终端 AI 编码助手                                                           |
+| kubectl                    | `1.37.3`                          | `1.37.3` (已是最新)          | `1.37.3` (已是最新)          | `1.37.3` (已是最新)          | https://dl.k8s.io/release/stable.txt                                               | `gitea-runner-ubuntu/Dockerfile`                                                                                                                                     | Kubernetes 命令行工具                                                      |
+| Helm                       | `4.3.2`                           | `4.3.2` (已是最新)           | `4.3.2` (已是最新)           | `4.3.2` (已是最新)           | https://github.com/helm/helm/releases                                              | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                                                                                                                   | Kubernetes 包管理器                                                        |
+| GitHub CLI                 | `2.106.0`                         | `2.106.0` (已是最新)         | `2.106.0` (已是最新)         | `2.106.0` (已是最新)         | https://github.com/cli/cli/releases                                                | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | GitHub 命令行工具                                                          |
+| Gitea CLI                  | `0.16.0`                          | `0.16.0` (已是最新)          | `0.16.0` (已是最新)          | `0.16.0` (已是最新)          | https://gitea.com/gitea/tea/releases                                               | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | Gitea 命令行工具                                                           |
 
 ---
 
-## 4. Java 开发环境
+## 4. Rust 工具链 & 打包工具
+
+| 组件                       | 版本                              | MAJOR 最新版本               | MINOR 最新版本               | PATCH 最新版本               | 查询地址                                                                           | 引用文件                                                                                                                                                             | 说明                                                                       |
+|----------------------------|-----------------------------------|------------------------------|------------------------------|------------------------------|------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
+| Rust                       | `1.100.1`                         | `1.100.1` (已是最新)         | `1.100.1` (已是最新)         | `1.100.1` (已是最新)         | https://static.rust-lang.org/dist/                                                 | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-windows/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-windows/modules/rust.sh`         | Rust 工具链                                                                |
+| cargo-packager             | `0.11.8`                          | `0.11.8` (已是最新)          | `0.11.8` (已是最新)          | `0.11.8` (已是最新)          | https://crates.io/crates/cargo-packager                                            | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-windows/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-windows/modules/rust.sh`         | Windows/Linux 打包工具                                                     |
+| NSIS                       | `3.9`                             | -                            | -                            | -                            | https://crates.io/crates/cargo-packager                                            | `gitea-runner-windows/modules/common.sh`                                                                                                                             | Windows 安装包制作工具（被动跟随 cargo-packager 钉定版本，禁止单独升级）   |
+| ApplicationID 插件         | `nsis-plugins-v0`                 | -                            | -                            | -                            | https://github.com/tauri-apps/binary-releases/releases/tag/nsis-plugins-v0         | `gitea-runner-windows/modules/common.sh`                                                                                                                             | NSIS 应用 ID 插件                                                          |
+| nsis_tauri_utils           | `0.2.1`                           | -                            | -                            | -                            | https://crates.io/crates/cargo-packager                                            | `gitea-runner-windows/modules/common.sh`                                                                                                                             | NSIS Tauri 工具插件（被动跟随 cargo-packager 钉定版本，禁止单独升级）      |
+| AppImage 打包工具          | `continuous / apprun-old`         | -                            | -                            | -                            | https://github.com/linuxdeploy/linuxdeploy-plugin-appimage/releases                | `gitea-runner-ubuntu/modules/common.sh`                                                                                                                              | AppRun/linuxdeploy 工具缓存                                                |
+
+---
+
+## 5. Java 开发环境
 
 | 组件                 | 版本      | MAJOR 最新版本     | MINOR 最新版本     | PATCH 最新版本     | 查询地址                                       | 引用文件                                                                                                                   | 说明                   |
 |----------------------|-----------|--------------------|--------------------|--------------------|------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|------------------------|
@@ -73,7 +80,7 @@
 
 ---
 
-## 5. Flutter & Android SDK
+## 6. Flutter & Android SDK
 
 | 组件                       | 版本                   | MAJOR 最新版本             | MINOR 最新版本             | PATCH 最新版本             | 查询地址                                                                          | 引用文件                                                                                                                       | 说明                                            |
 |----------------------------|------------------------|----------------------------|----------------------------|----------------------------|-----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
@@ -92,7 +99,7 @@
 
 ---
 
-## 6. Godot 游戏引擎
+## 7. Godot 游戏引擎
 
 | 组件           | 版本    | MAJOR 最新版本     | MINOR 最新版本     | PATCH 最新版本     | 查询地址                                      | 引用文件                                                                                                                                                         | 说明                                                  |
 |----------------|---------|--------------------|--------------------|--------------------|-----------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|
@@ -101,7 +108,7 @@
 
 ---
 
-## 7. Windows 构建工具
+## 8. Windows 构建工具
 
 | 组件                    | 版本                  | MAJOR 最新版本        | MINOR 最新版本        | PATCH 最新版本        | 查询地址                                                               | 引用文件                                                       | 说明                                        |
 |-------------------------|-----------------------|-----------------------|-----------------------|-----------------------|------------------------------------------------------------------------|----------------------------------------------------------------|---------------------------------------------|
@@ -121,7 +128,7 @@
 
 ---
 
-## 8. Python & AI 框架
+## 9. Python & AI 框架
 
 | 组件            | 版本                    | MAJOR 最新版本      | MINOR 最新版本      | PATCH 最新版本      | 查询地址                                  | 引用文件                                     | 说明                                |
 |-----------------|-------------------------|---------------------|---------------------|---------------------|-------------------------------------------|----------------------------------------------|-------------------------------------|
@@ -137,7 +144,7 @@
 
 ---
 
-## 9. AI 模型项目 (Git Commit 锁定)
+## 10. AI 模型项目 (Git Commit 锁定)
 
 > ComfyUI 版本取数说明：以 GitHub Releases 中实际存在的版本为准，不能以
 > Git tags 为准（仓库可能存在尚未发布 Release 的 tag）。
@@ -148,7 +155,7 @@
 
 ---
 
-## 10. GitHub Actions
+## 11. GitHub Actions
 
 | Action                       | 版本 | MAJOR 最新版本      | MINOR 最新版本      | PATCH 最新版本      | 查询地址                                               | 引用文件                    | 说明              |
 |------------------------------|------|---------------------|---------------------|---------------------|--------------------------------------------------------|-----------------------------|-------------------|
@@ -159,7 +166,7 @@
 
 ---
 
-## 11. Ubuntu 系统包
+## 12. Ubuntu 系统包
 
 以下包通过 `apt-get install` 安装在 `ubuntu/Dockerfile` 中，使用 apt 默认最新版本：
 
@@ -181,7 +188,7 @@
 
 ---
 
-## 12. 镜像构建依赖与触发顺序 (Phase)
+## 13. 镜像构建依赖与触发顺序 (Phase)
 
 > 下游 Dockerfile 通过 timestamp tag 硬编码引用上游镜像
 > （如 `20261127_150040`）。
@@ -237,7 +244,7 @@
 - **MAJOR 最新版本**：上游最新主版本线（可能跨大版本）的最新发布版本。
 - **MINOR 最新版本**：当前使用的主版本线内的最新发布版本。
 - **PATCH 最新版本**：当前使用的次版本线（major.minor）内的最新发布版本。
-- 标注为 "-" 的组件使用 "latest" 或 "apt 默认最新" 策略，无需手动跟踪版本。
+- 标注为 "-" 的组件使用 "latest" 或 "apt 默认最新" 策略，或为被动跟随型组件（NSIS 与 nsis_tauri_utils 跟随 cargo-packager 钉定版本），均无需主动跟踪上游版本。
 - 标注为 "已是最新" 表示当前版本即为该版本线的最新版本。
 - 「版本」列为代码库当前锁定的值，三个「最新版本」列为上游对应版本线的最新 GA；
   两者不一致的行需手动修改对应 Dockerfile 的 `FROM` / `ARG` / `ENV` 才能升级，
@@ -279,11 +286,14 @@
   上游 `1.7.2` 计。上游 `1.7` 线最新为 `1.7.3`，并已发布 `1.8.1`
   （MAJOR 列），自建修复版尚未跟进。
 - Rust 扩展镜像的 Rust 工具链已更新到 `1.100.1`（上游 stable 最新，
-  2026-12-01 由 `1.96.0` 升级）；cargo-packager `0.11.8` 的 NSIS 缓存
-  同步升级到 NSIS `3.13` 与 `nsis_tauri_utils` `0.6.1`，0.6.1 起 release
-  资产为整包 `nsis_tauri_utils.zip`（内含三架构 dll），安装脚本解压取
-  `Plugins/x86-unicode/nsis_tauri_utils.dll`。Linux 侧 AppImage 工具
-  使用上游 `continuous` / `apprun-old` 滚动产物，无固定版本号。
+  2026-12-01 由 `1.96.0` 升级）；cargo-packager 预置 NSIS 缓存所用的
+  NSIS 与 nsis_tauri_utils 版本写死在其源码常量里（0.11.8 钉 NSIS
+  `3.9` + `nsis_tauri_utils` `0.2.1`），缓存必须与之一致。这两个组件
+  被动跟随 cargo-packager，不主动跟踪上游，versions.md 三列「最新版本」
+  记 "-"，禁止单独升级；2026-12-01 实测缓存单方面升到 `3.13`/`0.6.1`
+  会触发「mis-hashed files」回源重下，无法直连 GitHub 的 runner 因
+  超时报 os error 10060 失败。Linux 侧 AppImage 工具使用上游
+  `continuous` / `apprun-old` 滚动产物，无固定版本号。
 - 自建基础镜像的引用 tag 已同步为 `20261127_150040`（ubuntu）、
   `20261127_150105`（pytorch）与 `20261127_150052`（windows），与各下游
   Dockerfile 的 `FROM` 保持一致；下次 Phase 1 构建后由自动 PR 更新。
