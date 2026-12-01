@@ -2,7 +2,7 @@
 
 > 本文件统计本仓库中所有 Dockerfile、GitHub Actions workflow 和 shell 脚本引用的开源组件版本号。
 >
-> 最后更新：2026-12-01
+> 最后更新：2026-12-02
 
 ---
 
@@ -32,9 +32,9 @@
 | yq               | apt 默认最新    | -                  | -                          | -                          | -                                                       | `ubuntu/Dockerfile`                                                                                                    | YAML 处理工具                                                   |
 | Linux 编译工具链 | apt 默认最新    | -                  | -                          | -                          | -                                                       | `gitea-runner-ubuntu/Dockerfile`                                                                                       | build-essential/clang/cmake/ninja-build/pkg-config/libgtk-3-dev |
 | dumbproxy        | `1.52.3`        | `1.52.3` (已是最新) | `1.52.3` (已是最新) | `1.52.3` (已是最新) | https://github.com/SenseUnit/dumbproxy/releases         | `dumbproxy/Dockerfile`                                                                                                 | 轻量 HTTP 代理                                                  |
-| MirrorProxy      | `1.7.2-ext10`   | `1.8.1`            | `1.7.3`                    | `1.7.3`                    | https://github.com/inbjo/MirrorProxy/releases           | `mirrorproxy/Dockerfile`                                                                                               | 自部署镜像代理平台 (自建修复版，基于上游 1.7.2)                 |
+| MirrorProxy      | `1.7.2-ext10`   | `1.8.3`            | `1.7.3`                    | `1.7.3`                    | https://github.com/inbjo/MirrorProxy/releases           | `mirrorproxy/Dockerfile`                                                                                               | 自部署镜像代理平台 (自建修复版，基于上游 1.7.2)                 |
 | ttyd             | `1.7.7`         | `1.7.7` (已是最新) | `1.7.7` (已是最新)         | `1.7.7` (已是最新)         | https://github.com/tsl0922/ttyd/releases                | `ttyd/Dockerfile`                                                                                                      | Web 终端共享工具                                                |
-| audio.cpp        | `v0.9.6`        | `v0.9.6` (已是最新) | `v0.9.6` (已是最新) | `v0.9.6` (已是最新) | https://github.com/0xShug0/audio.cpp/releases           | `audio-cpp/Dockerfile`                                                                                                 | 语音 AI 推理服务 (Vulkan 预编译二进制)                          |
+| audio.cpp        | `v0.9.6`        | `v0.9.7`           | `v0.9.7`                   | `v0.9.7`                   | https://github.com/0xShug0/audio.cpp/releases           | `audio-cpp/Dockerfile`                                                                                                 | 语音 AI 推理服务 (Vulkan 预编译二进制)                          |
 | unbound          | apt 默认最新    | -                  | -                          | -                          | -                                                       | `unbound/Dockerfile`                                                                                                   | 验证性递归缓存 DNS 解析器                                       |
 | dind 辅助脚本    | `master`        | -                  | -                          | -                          | https://github.com/moby/moby/tree/master/hack           | `k3s/Dockerfile`, `gitea-runner-ubuntu/Dockerfile`                                                                     | 来自 `moby/moby` 的嵌套 Docker 配置                             |
 
@@ -45,7 +45,7 @@
 | 组件                       | 版本                              | MAJOR 最新版本               | MINOR 最新版本               | PATCH 最新版本               | 查询地址                                                                           | 引用文件                                                                                                                                                             | 说明                                                                       |
 |----------------------------|-----------------------------------|------------------------------|------------------------------|------------------------------|------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
 | Gitea Runner               | `6.1.0`                           | `6.1.0` (已是最新)           | `6.1.0` (已是最新)           | `6.1.0` (已是最新)           | https://gitea.com/gitea/runner/releases                                            | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | CI/CD Runner                                                               |
-| Node.js                    | `26.13.1`                         | `26.13.1` (已是最新)         | `26.13.1` (已是最新)         | `26.13.1` (已是最新)         | https://nodejs.org/dist/index.json                                                 | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | JavaScript 运行时                                                          |
+| Node.js                    | `26.13.1`                         | `26.14.0`                    | `26.14.0`                    | `26.13.1` (已是最新)         | https://nodejs.org/dist/index.json                                                 | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | JavaScript 运行时                                                          |
 | Qwen Code                  | `0.29.1`                          | `0.29.1` (已是最新)          | `0.29.1` (已是最新)          | `0.29.1` (已是最新)          | https://registry.npmjs.org/@qwen-code/qwen-code                                    | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | 终端 AI 编码助手                                                           |
 | kubectl                    | `1.37.3`                          | `1.37.3` (已是最新)          | `1.37.3` (已是最新)          | `1.37.3` (已是最新)          | https://dl.k8s.io/release/stable.txt                                               | `gitea-runner-ubuntu/Dockerfile`                                                                                                                                     | Kubernetes 命令行工具                                                      |
 | Helm                       | `4.3.2`                           | `4.3.2` (已是最新)           | `4.3.2` (已是最新)           | `4.3.2` (已是最新)           | https://github.com/helm/helm/releases                                              | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                                                                                                                   | Kubernetes 包管理器                                                        |
@@ -248,16 +248,16 @@
 - 标注为 "已是最新" 表示当前版本即为该版本线的最新版本。
 - 「版本」列为代码库当前锁定的值，三个「最新版本」列为上游对应版本线的最新 GA；
   两者不一致的行需手动修改对应 Dockerfile 的 `FROM` / `ARG` / `ENV` 才能升级，
-  版本号不会自动跟进。Docker CE、k3s、Android SDK Platform 36/35、
+  版本号不会自动跟进。Docker CE、k3s、Node.js、Android SDK Platform 36/35、
   build-tools 36/35、NDK 28、CMake 的当前版本已是所在版本线最新，但上游已有
   更新的版本线（见 MAJOR 列）。
 - 当前锁定版本落后于所在版本线最新发布的组件：MirrorProxy（`v1.7.2-ext10`
-  → 上游 `v1.8.1`，1.7 线为 `v1.7.3`）。
+  → 上游 `v1.8.3`，1.7 线为 `v1.7.3`）、audio.cpp（`v0.9.6` → `v0.9.7`）。
 - 其余组件与上游最新 GA 一致：pytorch/pytorch `2.15.0`、Helm `4.3.2`、
-  Node.js `26.13.1`、Gitea CLI `0.16.0`、GitHub CLI `2.106.0`、
-  kubectl `1.37.3`、cargo-packager `0.11.8`、JMeter `5.6.3`、Godot `4.7.2`、
-  dumbproxy `1.52.3`、ttyd `1.7.7`、audio.cpp `v0.9.6`、ComfyUI `v0.46.0` 等；
-  GitHub Actions 均使用主版本浮标签。
+  Gitea Runner `6.1.0`、Qwen Code `0.29.1`、Gitea CLI `0.16.0`、
+  GitHub CLI `2.106.0`、kubectl `1.37.3`、cargo-packager `0.11.8`、
+  JMeter `5.6.3`、Godot `4.7.2`、dumbproxy `1.52.3`、ttyd `1.7.7`、
+  ComfyUI `v0.46.0` 等；GitHub Actions 均使用主版本浮标签。
 - `torchcodec` `0.17.*` 以通配补丁位锁定，构建时自动取该版本线最新补丁，无需手动跟进；
   `torch` / `torchvision` / `torchaudio` 由 `pytorch/pytorch` 基镜像提供，跟随基镜像 tag 变更。
 - `pytorch/pytorch` 同一 torch 版本另有 `2.15.0-cuda13.2-cudnn9-runtime` 变体，
@@ -280,10 +280,11 @@
 - **查询地址** 列为该行版本数据的取数页面；标注 "-" 表示跟随 apt / latest 策略，
   无上游版本可查（可在镜像内用 `apt-cache policy <包名>` 验证实际安装版本）。
 - `audio.cpp` 另有模型变体 tag（如 `v0.9.2-drama3-base-small`）与应用版本同源，
-  不计入版本线比较；「版本」列按 Dockerfile 中锁定的应用版本记录。
+  不计入版本线比较；「版本」列按 Dockerfile 中锁定的应用版本记录。上游已发布
+  `v0.9.7`，当前仍锁定 `v0.9.6`，升级需手动修改 `APP_VERSION`。
 - `MirrorProxy` 上游仓库为 `inbjo/MirrorProxy`，自建修复版标签
   `v1.7.2-ext10`（基于上游 `v1.7.2`）用于修正上游原版问题；版本线比较仍按
-  上游 `1.7.2` 计。上游 `1.7` 线最新为 `1.7.3`，并已发布 `1.8.1`
+  上游 `1.7.2` 计。上游 `1.7` 线最新为 `1.7.3`，并已发布 `1.8.3`
   （MAJOR 列），自建修复版尚未跟进。
 - Rust 扩展镜像的 Rust 工具链已更新到 `1.100.1`（上游 stable 最新，
   2026-12-01 由 `1.96.0` 升级）；cargo-packager 预置 NSIS 缓存所用的
