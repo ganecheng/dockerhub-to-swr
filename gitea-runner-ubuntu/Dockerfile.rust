@@ -21,17 +21,19 @@ ENV RUST_VERSION=${RUST_VERSION} \
     CARGO_NET_GIT_FETCH_WITH_CLI=true
 
 # GPUI (gpui-ce) 在 Linux 上构建所需的系统依赖
-# 基础镜像已含 build-essential/clang/cmake/ninja-build/pkg-config，这里只补图形与字体库
+# 基础镜像已含 build-essential/clang/cmake/ninja-build/pkg-config，这里补图形与字体库，
+# 以及 llvm（llvm-rc 供 embed-resource 交叉编译 Windows 资源）
 RUN <<EOF
   apt-get update
   apt-get install --no-install-recommends -y \
     libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-dev \
     libxcb-shape0-dev libxcb-xfixes0-dev libxcb-randr0-dev libxcb-xinput-dev \
     libegl1-mesa-dev libgles2-mesa-dev libglib2.0-dev libfontconfig-dev \
-    lld p7zip-full
+    lld llvm p7zip-full
 
   pkg-config --modversion xkbcommon xkbcommon-x11 wayland-client egl glib-2.0 fontconfig
   command -v clang-cl lld-link 7z
+  command -v llvm-rc || ls /usr/bin/llvm-rc* >/dev/null
 
   rm -rf /var/cache/{apt,debconf} /var/lib/apt/lists/* /tmp/* /var/tmp/*
 EOF
