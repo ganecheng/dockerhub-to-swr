@@ -230,6 +230,34 @@ function install_rust_toolchain() {
   clippy-driver -V
 }
 
+# 安装 cargo-xwin（MSVC 目标交叉编译，供 job 用 cargo xwin build 构建 Windows .exe）
+# 参数: $1 - cargo-xwin 版本号（如 0.24.2）
+# 依赖: 系统 clang（提供 clang-cl）与 lld（提供 lld-link）由 Dockerfile apt 层安装
+# 说明: 预取 MSVC CRT 与 Windows SDK 到 XWIN_CACHE_DIR（默认 x86_64+aarch64 双架构），
+#       job 内首次 cargo xwin build 不再回源微软服务器；升级 cargo-xwin 后缓存布局
+#       若变化，由该函数重新预取
+function install_cargo_xwin() {
+  local version=${1:?}
+  local cargo_home=${CARGO_HOME:-/opt/cargo}
+  export CARGO_HOME="$cargo_home"
+  export PATH="${cargo_home}/bin:${PATH}"
+
+  echo ">>> Installing cargo-xwin ${version}..."
+  cargo install cargo-xwin --version "$version" --locked
+
+  # 预装 x86_64 与 aarch64 两个 MSVC 目标的 std，宿主端任一架构都能交叉编译 Windows
+  rustup target add x86_64-pc-windows-msvc aarch64-pc-windows-msvc
+
+  echo ">>> Pre-caching MSVC CRT & Windows SDK (x86_64 + aarch64)..."
+  cargo xwin cache xwin
+
+  echo ">>> cargo-xwin ${version} installed:"
+  cargo xwin --version
+
+  # 清掉 cargo install 留下的索引与源码缓存，压缩镜像体积
+  rm -rf "$cargo_home/registry" "$cargo_home/git"
+}
+
 # 安装 cargo-packager（项目打包脚本检查该命令）
 # 参数: $1 - cargo-packager 版本号（如 0.11.8）
 function install_cargo_packager() {

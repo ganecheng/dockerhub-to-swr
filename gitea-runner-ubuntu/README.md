@@ -18,7 +18,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 │   ├── graalvm-jdk25.sh            # Oracle GraalVM JDK 25 + Maven 3.10.1
 │   ├── jmeter.sh                   # Temurin JDK 25 + JMeter 5.6.3
 │   ├── godot.sh                    # Godot 编辑器 + Web/Windows 导出模板
-│   └── rust.sh                     # Rust 工具链 + cargo-packager + AppImage 工具
+│   └── rust.sh                     # Rust 工具链 + cargo-xwin + cargo-packager + AppImage 工具
 ├── Dockerfile.jdk21                # gitea-runner-ubuntu-jdk21
 ├── Dockerfile.jdk25                # gitea-runner-ubuntu-jdk25
 ├── Dockerfile.graalvm-jdk21        # gitea-runner-ubuntu-graalvm-jdk21
@@ -41,7 +41,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 | `gitea-runner-ubuntu-jmeter`          | `Dockerfile.jmeter`          | + Temurin JDK 25 + JMeter 5.6.3                                                                                                                         | `ubuntu-latest,ubuntu-26.10,ubuntu-jmeter`           | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-jmeter`           |
 | `gitea-runner-ubuntu-flutter`         | `Dockerfile.flutter`         | + Flutter 3.50.0 + Android SDK (compileSdk 37.2, NDK 30, build-tools 37) + OpenJDK 21                                                                   | `ubuntu-latest,ubuntu-26.10,ubuntu-flutter`          | 仅 x86_64                                                                    |
 | `gitea-runner-ubuntu-godot`           | `Dockerfile.godot`           | + Godot 4.7.2 编辑器 + Web/Windows 导出模板                                                                                                             | `ubuntu-latest,ubuntu-26.10,ubuntu-godot`            | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-godot`            |
-| `gitea-runner-ubuntu-rust`            | `Dockerfile.rust`            | + Rust 1.100.1 (rustfmt/clippy) + cargo-packager 0.11.8 + GPUI 图形依赖 (X11/Wayland/EGL/fontconfig)                                                    | `ubuntu-latest,ubuntu-26.10,ubuntu-rust`             | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-rust`             |
+| `gitea-runner-ubuntu-rust`            | `Dockerfile.rust`            | + Rust 1.100.1 (rustfmt/clippy) + cargo-xwin 0.24.2 (MSVC 交叉编译) + cargo-packager 0.11.8 + GPUI 图形依赖 (X11/Wayland/EGL/fontconfig)                | `ubuntu-latest,ubuntu-26.10,ubuntu-rust`             | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-rust`             |
 
 > 扩展镜像在基础标签之上追加各自的功能标签，无需重复声明基础标签。
 > Runner 标签为 `GITEA_RUNNER_LABELS_DEFAULT` 的默认值，已按架构分列；flutter 扩展仅提供 x86_64 版本。
@@ -51,9 +51,16 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 > X11/Vulkan/ALSA 等均为 dlopen 加载，故 `--headless` 导入与导出无需图形、音频库；
 > 非 headless 运行需另行安装 `libgl1`、`libx11-6` 等运行库。
 
-> `rust` 扩展预装 Rust 1.100.1（rustfmt/clippy）与 cargo-packager 0.11.8，并补齐 gpui-ce 在
-> Linux 上的 X11/Wayland/EGL/fontconfig 构建依赖；版本可分别用构建参数 `RUST_VERSION`、
-> `CARGO_PACKAGER_VERSION` 覆盖。镜像同时预置 AppImage 打包工具缓存
+> `rust` 扩展预装 Rust 1.100.1（rustfmt/clippy）、cargo-xwin 0.24.2 与 cargo-packager 0.11.8，
+> 并补齐 gpui-ce 在 Linux 上的 X11/Wayland/EGL/fontconfig 构建依赖；版本可分别用构建参数
+> `RUST_VERSION`、`CARGO_XWIN_VERSION`、`CARGO_PACKAGER_VERSION` 覆盖。cargo-xwin 已预装
+> `x86_64-pc-windows-msvc` 与 `aarch64-pc-windows-msvc` 两个目标的 std，配套 `clang-cl`
+> （随基础镜像 clang）与 `lld-link`、`7z`，job 内用 `cargo xwin build --target
+> x86_64-pc-windows-msvc` 即可产出 Windows .exe。MSVC CRT 与 Windows SDK 已在构建期用
+> `cargo xwin cache xwin` 预取到 `XWIN_CACHE_DIR`（默认 `/opt/xwin`，x86_64 + aarch64
+> 双架构），job 内交叉编译不再回源微软服务器；预取使镜像体积增大约 1 GiB，
+> 升级 `CARGO_XWIN_VERSION` 后需重建以刷新缓存布局。
+> 镜像同时预置 AppImage 打包工具缓存
 > （`~/.cache/.cargo-packager/AppImage`）并设置 `APPIMAGE_EXTRACT_AND_RUN=1`，
 > job 内首次打包不再访问 GitHub。另设置 `CARGO_NET_GIT_FETCH_WITH_CLI=true`，
 > git 依赖走系统 git，便于复用代理与凭据配置。镜像不预取项目依赖，job 内首次
