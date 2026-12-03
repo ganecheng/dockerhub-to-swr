@@ -2,7 +2,7 @@
 
 > 本文件统计本仓库中所有 Dockerfile、GitHub Actions workflow 和 shell 脚本引用的开源组件版本号。
 >
-> 最后更新：2026-12-02
+> 最后更新：2026-12-04
 
 ---
 
@@ -26,7 +26,7 @@
 | Docker CE        | `28.5.2`        | `29.10.1`          | `28.5.2` (已是最新)        | `28.5.2` (已是最新)        | https://download.docker.com/linux/static/stable/x86_64/ | `gitea-runner-ubuntu/Dockerfile` (静态二进制), 各 workflow (`docker/setup-docker-action@v5` with `version: 'v28.5.2'`) | 容器引擎 (28.x 已被 29.x 取代)                                  |
 | Docker CE (apt)  | apt 默认最新    | -                  | -                          | -                          | https://download.docker.com/linux/ubuntu/               | `k3s/Dockerfile`                                                                                                       | 通过 Docker 官方 APT 源安装                                     |
 | containerd.io    | apt 默认最新    | -                  | -                          | -                          | https://download.docker.com/linux/ubuntu/               | `k3s/Dockerfile`                                                                                                       | Docker CE 运行依赖                                              |
-| k3s              | `v1.34.13+k3s1` | `v1.37.2+k3s1`     | `v1.34.13+k3s1` (已是最新) | `v1.34.13+k3s1` (已是最新) | https://update.k3s.io/v1-release/channels               | `k3s/Dockerfile`                                                                                                       | 轻量级 Kubernetes 发行版                                        |
+| k3s              | `v1.34.13+k3s1` | `v1.37.3+k3s1`     | `v1.34.13+k3s1` (已是最新) | `v1.34.13+k3s1` (已是最新) | https://update.k3s.io/v1-release/channels               | `k3s/Dockerfile`                                                                                                       | 轻量级 Kubernetes 发行版                                        |
 | tini             | apt 默认最新    | -                  | -                          | -                          | -                                                       | `ubuntu/Dockerfile`                                                                                                    | PID 1 进程管理                                                  |
 | skopeo           | apt 默认最新    | -                  | -                          | -                          | -                                                       | `ubuntu/Dockerfile`                                                                                                    | 镜像同步工具                                                    |
 | yq               | apt 默认最新    | -                  | -                          | -                          | -                                                       | `ubuntu/Dockerfile`                                                                                                    | YAML 处理工具                                                   |
@@ -46,7 +46,7 @@
 |----------------------------|-----------------------------------|------------------------------|------------------------------|------------------------------|------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
 | Gitea Runner               | `6.1.0`                           | `6.1.0` (已是最新)           | `6.1.0` (已是最新)           | `6.1.0` (已是最新)           | https://gitea.com/gitea/runner/releases                                            | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | CI/CD Runner                                                               |
 | Node.js                    | `26.13.1`                         | `26.14.0`                    | `26.14.0`                    | `26.13.1` (已是最新)         | https://nodejs.org/dist/index.json                                                 | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | JavaScript 运行时                                                          |
-| Qwen Code                  | `0.29.1`                          | `0.29.1` (已是最新)          | `0.29.1` (已是最新)          | `0.29.1` (已是最新)          | https://registry.npmjs.org/@qwen-code/qwen-code                                    | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | 终端 AI 编码助手                                                           |
+| Qwen Code                  | `0.29.1`                          | `0.29.3`                     | `0.29.3`                     | `0.29.3`                     | https://registry.npmjs.org/@qwen-code/qwen-code                                    | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | 终端 AI 编码助手                                                           |
 | kubectl                    | `1.37.3`                          | `1.37.3` (已是最新)          | `1.37.3` (已是最新)          | `1.37.3` (已是最新)          | https://dl.k8s.io/release/stable.txt                                               | `gitea-runner-ubuntu/Dockerfile`                                                                                                                                     | Kubernetes 命令行工具                                                      |
 | Helm                       | `4.3.2`                           | `4.3.2` (已是最新)           | `4.3.2` (已是最新)           | `4.3.2` (已是最新)           | https://github.com/helm/helm/releases                                              | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                                                                                                                   | Kubernetes 包管理器                                                        |
 | GitHub CLI                 | `2.106.0`                         | `2.106.0` (已是最新)         | `2.106.0` (已是最新)         | `2.106.0` (已是最新)         | https://github.com/cli/cli/releases                                                | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                                  | GitHub 命令行工具                                                          |
@@ -86,7 +86,7 @@
 | 组件                       | 版本                   | MAJOR 最新版本             | MINOR 最新版本             | PATCH 最新版本             | 查询地址                                                                          | 引用文件                                                                                                                       | 说明                                            |
 |----------------------------|------------------------|----------------------------|----------------------------|----------------------------|-----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
 | Flutter SDK                | `3.50.1`               | `3.50.1` (已是最新) | `3.50.1` (已是最新) | `3.50.1` (已是最新) | https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json | `gitea-runner-ubuntu/Dockerfile.flutter`, `gitea-runner-windows/Dockerfile.flutter`, `gitea-runner-windows/modules/flutter.sh` | Flutter 跨平台框架                              |
-| Android Command-line Tools | `16111833`             | `16111833` (已是最新)      | `16111833` (已是最新)      | `16111833` (已是最新)      | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | Android SDK 命令行工具 (cmdline-tools 23.0)     |
+| Android Command-line Tools | `17093898`             | `17093898`                 | `17093898`                 | `17093898`                 | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | Android SDK 命令行工具 (cmdline-tools 24.0)     |
 | Android Platform Tools     | latest                 | -                          | -                          | -                          | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | ADB 等平台工具                                  |
 | Android SDK Platform 37    | API 37.0 / 37.1 / 37.2 | API 37.2 (已是最新)        | API 37.2 (已是最新)        | API 37.2 (已是最新)        | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | Android 37 编译平台 (37.0 / 37.1 / 37.2 各一份) |
 | Android SDK Platform 36    | API 36 / 36.1          | API 37.2                   | API 36.1 (已是最新)        | API 36.1 (已是最新)        | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | Android 36 编译平台 (36 与 36.1 各一份)         |
@@ -136,7 +136,7 @@
 | Python 3        | apt 默认最新            | -                   | -                   | -                   | -                                         | `ubuntu/Dockerfile`, `pytorch/os_init.sh`    | Python 运行时                       |
 | PyTorch         | `2.15.0` (基础镜像内置) | `2.15.0` (已是最新) | `2.15.0` (已是最新) | `2.15.0` (已是最新) | https://pypi.org/project/torch/           | `pytorch/Dockerfile`                         | 深度学习框架 (pytorch 官方镜像预装) |
 | torchvision     | `0.29.*` (基础镜像内置) | `0.29.2` (已是最新) | `0.29.2` (已是最新) | `0.29.2` (已是最新) | https://pypi.org/project/torchvision/     | `pytorch/Dockerfile`                         | 计算机视觉库 (pytorch 官方镜像预装) |
-| torchcodec      | `0.17.*`                | `0.17.0` (已是最新) | `0.17.0` (已是最新) | `0.17.0` (已是最新) | https://pypi.org/project/torchcodec/      | `pytorch/install_pytorch.sh`                 | 视频编解码库 (cu132 wheel)          |
+| torchcodec      | `0.17.*`                | `1.0.0`             | `0.17.0` (已是最新) | `0.17.0` (已是最新) | https://pypi.org/project/torchcodec/      | `pytorch/install_pytorch.sh`                 | 视频编解码库 (cu132 wheel)          |
 | torchaudio      | `2.11.*` (基础镜像内置) | `2.11.1` (已是最新) | `2.11.1` (已是最新) | `2.11.1` (已是最新) | https://pypi.org/project/torchaudio/      | `pytorch/Dockerfile`                         | 音频处理库 (pytorch 官方镜像预装)   |
 | uv              | latest (`-U`)           | -                   | -                   | -                   | https://pypi.org/project/uv/              | `pytorch/os_init.sh`                         | Python 包管理器                     |
 | huggingface-hub | latest (`[cli,hf_xet]`) | -                   | -                   | -                   | https://pypi.org/project/huggingface-hub/ | `pytorch/os_init.sh`                         | HuggingFace 模型下载工具            |
@@ -152,7 +152,7 @@
 
 | 项目    | 仓库                | Commit    | MAJOR 最新版本 | MINOR 最新版本       | PATCH 最新版本       | 查询地址                                      | 引用文件          | 说明              |
 |---------|---------------------|-----------|----------------|----------------------|----------------------|-----------------------------------------------|-------------------|-------------------|
-| ComfyUI | `Comfy-Org/ComfyUI` | `v0.46.0` | `v0.46.0`      | `v0.46.0` (已是最新) | `v0.46.0` (已是最新) | https://github.com/Comfy-Org/ComfyUI/releases | `comfyui/code.sh` | AI 图像生成工作流 |
+| ComfyUI | `Comfy-Org/ComfyUI` | `v0.46.0` | `v0.47.0`      | `v0.46.0` (已是最新) | `v0.46.0` (已是最新) | https://github.com/Comfy-Org/ComfyUI/releases | `comfyui/code.sh` | AI 图像生成工作流 |
 
 ---
 
@@ -249,18 +249,24 @@
 - 标注为 "已是最新" 表示当前版本即为该版本线的最新版本。
 - 「版本」列为代码库当前锁定的值，三个「最新版本」列为上游对应版本线的最新 GA；
   两者不一致的行需手动修改对应 Dockerfile 的 `FROM` / `ARG` / `ENV` 才能升级，
-  版本号不会自动跟进。Docker CE、k3s、Node.js、Android SDK Platform 36/35、
+  版本号不会自动跟进。Docker CE、k3s、Android SDK Platform 36/35、
   build-tools 36/35、NDK 28、CMake 的当前版本已是所在版本线最新，但上游已有
   更新的版本线（见 MAJOR 列）。
 - 当前锁定版本落后于所在版本线最新发布的组件：MirrorProxy（`v1.7.2-ext10`
-  → 上游 `v1.8.3`，1.7 线为 `v1.7.3`）、audio.cpp（`v0.9.6` → `v0.9.7`）。
+  → 上游 `v1.8.3`，1.7 线为 `v1.7.3`）、audio.cpp（`v0.9.6` → `v0.9.7`）、
+  ComfyUI（`v0.46.0` → `v0.47.0`）、Qwen Code（`0.29.1` → `0.29.3`）、
+  Node.js（`26.13.1` → `26.14.0`）、Android Command-line Tools
+  （`16111833` → `17093898`，即 cmdline-tools 24.0）。
 - 其余组件与上游最新 GA 一致：pytorch/pytorch `2.15.0`、Helm `4.3.2`、
-  Gitea Runner `6.1.0`、Qwen Code `0.29.1`、Gitea CLI `0.16.0`、
-  GitHub CLI `2.106.0`、kubectl `1.37.3`、cargo-packager `0.11.8`、
+  Gitea Runner `6.1.0`、Gitea CLI `0.16.0`、GitHub CLI `2.106.0`、
+  kubectl `1.37.3`、cargo-packager `0.11.8`、cargo-xwin `0.24.2`、
   JMeter `5.6.3`、Godot `4.7.2`、dumbproxy `1.52.3`、ttyd `1.7.7`、
-  ComfyUI `v0.46.0` 等；GitHub Actions 均使用主版本浮标签。
-- `torchcodec` `0.17.*` 以通配补丁位锁定，构建时自动取该版本线最新补丁，无需手动跟进；
-  `torch` / `torchvision` / `torchaudio` 由 `pytorch/pytorch` 基镜像提供，跟随基镜像 tag 变更。
+  Flutter `3.50.1`、Rust `1.100.1`、Maven `3.10.2` 等；
+  GitHub Actions 均使用主版本浮标签。
+- `torchcodec` `0.17.*` 以通配补丁位锁定，构建时自动取该版本线最新补丁；
+  上游已发布 `1.0.0`（cu132 索引亦已提供该版本），跨版本线升级需手动修改
+  `install_pytorch.sh` 的版本约束。`torch` / `torchvision` / `torchaudio`
+  由 `pytorch/pytorch` 基镜像提供，跟随基镜像 tag 变更。
 - `pytorch/pytorch` 同一 torch 版本另有 `2.15.0-cuda13.2-cudnn9-runtime` 变体，
   当前基础镜像使用 `2.15.0-cuda13.4-cudnn9-runtime`，已预装 torch、torchvision、
   torchaudio（均为 `+cu134` 构建），脚本不再重复安装；`install_pytorch.sh` 只从
@@ -275,6 +281,8 @@
 - 标注为 "apt 默认最新" 的组件未锁定具体版本号，随 Ubuntu 仓库更新而变化。
 - Apache Maven 上游 `4.0.0-rc-7` 仍为 RC 版本，按 GA 口径不计入，MAJOR 列取最新
   正式版 `3.10.2`；该版本已发布到 Maven Central 与 dlcdn，当前锁定版本已与之一致。
+- Android NDK 上游 `31.0.16996043`（r31）目前只在 channel-1（预览）通道，
+  按 GA 口径不计入，MAJOR 列继续取稳定通道最新的 r30（`30.0.16248370`）。
 - Godot 版本由构建参数 `GODOT_VERSION` 指定（当前 `4.7.2`），须与工程内的
   `GODOT_VERSION` 及导出模板目录名（`4.7.2.stable`）保持一致；导出模板只保留
   Web 与 Windows 平台以控制镜像体积。Windows 侧的解压依赖 7-Zip。
