@@ -309,3 +309,39 @@ function install_appimage_tools() {
   echo ">>> AppImage tools ready:"
   ls -lh "$cache_root"
 }
+
+# 预置 cargo-packager 的 NSIS 插件（Linux 主机交叉打包 Windows *-setup.exe 用）
+# 安装路径: ${XDG_CACHE_HOME:-$HOME/.cache}/.cargo-packager/NSIS/Plugins/x86-unicode
+# 说明: 非 Windows 主机的 NSIS 分支调用系统 makensis（apt 包 nsis），并要求这两个
+#       Windows 插件 DLL 存在，否则打包时现场从 GitHub 下载；文件布局对齐
+#       cargo-packager 0.11.8（nsis_tauri_utils v0.2.1），升级打包器时需同步核对。
+#       两个 DLL 是被嵌入安装包的 Windows 插件，makensis 只嵌入不执行
+function install_nsis_tools() {
+  local cache_root="${XDG_CACHE_HOME:-${HOME}/.cache}/.cargo-packager/NSIS/Plugins/x86-unicode"
+
+  echo ">>> Pre-seeding cargo-packager NSIS plugins to ${cache_root}..."
+  mkdir -p "$cache_root"
+
+  # nsis_tauri_utils.dll 的 SHA1 与 cargo-packager 内置校验值一致，构建期先核对一次
+  if [[ ! -s "$cache_root/nsis_tauri_utils.dll" ]]; then
+    curl "https://github.com/tauri-apps/nsis-tauri-utils/releases/download/nsis_tauri_utils-v0.2.1/nsis_tauri_utils.dll" \
+      -o "$cache_root/nsis_tauri_utils.dll"
+  fi
+  echo "53a7cfaeb6a4a9653d6d5fbff02a3c3b8720130a  $cache_root/nsis_tauri_utils.dll" | sha1sum -c - >/dev/null
+
+  if [[ ! -s "$cache_root/ApplicationID.dll" ]]; then
+    curl "https://github.com/tauri-apps/binary-releases/releases/download/nsis-plugins-v0/NSIS-ApplicationID.zip" \
+      -o /tmp/NSIS-ApplicationID.zip
+    rm -rf /tmp/nsis-applicationid
+    unzip -q /tmp/NSIS-ApplicationID.zip -d /tmp/nsis-applicationid
+    mv /tmp/nsis-applicationid/ReleaseUnicode/ApplicationID.dll "$cache_root/ApplicationID.dll"
+    rm -rf /tmp/NSIS-ApplicationID.zip /tmp/nsis-applicationid
+  fi
+  if [[ ! -s "$cache_root/ApplicationID.dll" ]]; then
+    echo "ERROR: NSIS 插件为空: $cache_root/ApplicationID.dll" >&2
+    exit 1
+  fi
+
+  echo ">>> NSIS plugins ready:"
+  ls -lh "$cache_root"
+}
