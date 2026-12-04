@@ -100,12 +100,14 @@
 
 ---
 
-## 7. Godot 游戏引擎
+## 7. 游戏引擎 (Godot & Unreal)
 
-| 组件           | 版本    | MAJOR 最新版本     | MINOR 最新版本     | PATCH 最新版本     | 查询地址                                      | 引用文件                                                                                                                                                         | 说明                                                  |
-|----------------|---------|--------------------|--------------------|--------------------|-----------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------|
-| Godot Engine   | `4.7.2` | `4.7.2` (已是最新) | `4.7.2` (已是最新) | `4.7.2` (已是最新) | https://github.com/godotengine/godot/releases | `gitea-runner-ubuntu/Dockerfile.godot`, `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/Dockerfile.godot`, `gitea-runner-windows/modules/godot.sh` | 游戏引擎 (headless 导入/导出，Ubuntu 与 Windows 双端) |
-| Godot 导出模板 | `4.7.2` | `4.7.2` (已是最新) | `4.7.2` (已是最新) | `4.7.2` (已是最新) | https://github.com/godotengine/godot/releases | `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/modules/godot.sh`                                                                                  | 仅保留 Web 与 Windows 平台 (裁剪后约 683 MiB)         |
+| 组件                       | 版本              | MAJOR 最新版本        | MINOR 最新版本        | PATCH 最新版本        | 查询地址                                                                                    | 引用文件                                                                                                                                                         | 说明                                                                      |
+|--------------------------|-----------------|---------------------|---------------------|---------------------|-------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| Godot Engine               | `4.7.2`           | `4.7.2` (已是最新)    | `4.7.2` (已是最新)    | `4.7.2` (已是最新)    | https://github.com/godotengine/godot/releases                                               | `gitea-runner-ubuntu/Dockerfile.godot`, `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/Dockerfile.godot`, `gitea-runner-windows/modules/godot.sh` | 游戏引擎 (headless 导入/导出，Ubuntu 与 Windows 双端)                     |
+| Godot 导出模板             | `4.7.2`           | `4.7.2` (已是最新)    | `4.7.2` (已是最新)    | `4.7.2` (已是最新)    | https://github.com/godotengine/godot/releases                                               | `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/modules/godot.sh`                                                                                  | 仅保留 Web 与 Windows 平台 (裁剪后约 683 MiB)                             |
+| Unreal Engine              | `5.8`（目标版本） | `5.8.4` (已是最新)    | `5.8.4` (已是最新)    | `5.8.4` (已是最新)    | https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-ubuntu/modules/unreal.sh`                                                                                 | 虚幻引擎 5.8 游戏开发目标版本（工具链型扩展，镜像不含引擎本体，详见备注） |
+| .NET SDK (UnrealBuildTool) | `10.0.404`        | `10.0.404` (已是最新) | `10.0.404` (已是最新) | `10.0.404` (已是最新) | https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json              | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-ubuntu/modules/unreal.sh`, `gitea-runner-ubuntu/modules/common.sh`                                        | UnrealBuildTool 宿主运行时 (构建参数 `DOTNET_VERSION` 可覆盖)             |
 
 ---
 
@@ -178,14 +180,15 @@
 
 ### 下游镜像追加的系统包
 
-| 镜像 / 脚本                             | 追加包                                                          | 说明                                    |
-|-----------------------------------------|-----------------------------------------------------------------|-----------------------------------------|
-| `k3s/Dockerfile`                        | `kmod` `procps`                                                 | k3s 运行所需工具                        |
-| `audio-cpp/Dockerfile`                  | `libgomp1` `ffmpeg` `libvulkan1` `mesa-vulkan-drivers`          | OpenMP / 音频 I/O / Vulkan 加载器与驱动 |
-| `unbound/Dockerfile`                    | `unbound` `unbound-anchor`                                      | 递归缓存 DNS 解析器及根信任锚           |
-| `gitea-runner-ubuntu/modules/common.sh` | `gcc` `g++` `zlib1g-dev` (仅 GraalVM 模块)                      | GraalVM `native-image` 编译依赖         |
-| `pytorch/os_init.sh`                    | `vim` `git` `git-lfs` `net-tools` `tree` `curl` `wget` `ffmpeg` | PyTorch 镜像常用工具                    |
-| `download_file.yml`                     | `aria2`                                                         | 多线程下载工具                          |
+| 镜像 / 脚本                             | 追加包                                                                     | 说明                                    |
+|---------------------------------------|--------------------------------------------------------------------------|---------------------------------------|
+| `k3s/Dockerfile`                        | `kmod` `procps`                                                            | k3s 运行所需工具                        |
+| `audio-cpp/Dockerfile`                  | `libgomp1` `ffmpeg` `libvulkan1` `mesa-vulkan-drivers`                     | OpenMP / 音频 I/O / Vulkan 加载器与驱动 |
+| `unbound/Dockerfile`                    | `unbound` `unbound-anchor`                                                 | 递归缓存 DNS 解析器及根信任锚           |
+| `gitea-runner-ubuntu/modules/common.sh` | `gcc` `g++` `zlib1g-dev` (仅 GraalVM 模块)                                 | GraalVM `native-image` 编译依赖         |
+| `pytorch/os_init.sh`                    | `vim` `git` `git-lfs` `net-tools` `tree` `curl` `wget` `ffmpeg`            | PyTorch 镜像常用工具                    |
+| `download_file.yml`                     | `aria2`                                                                    | 多线程下载工具                          |
+| `gitea-runner-ubuntu/modules/unreal.sh` | `libicu-dev` `libx11-6` `libgl1` `libegl1` `libasound2` `xdg-user-dirs` 等 | UE headless 运行库 + .NET ICU 依赖      |
 
 ---
 
@@ -210,20 +213,20 @@
 
 ### Phase 2 - 依赖 Phase 1（合并 Phase 1 自动创建的 PR 后触发）
 
-| Workflow                   | 镜像                                                                                                             | 依赖 (Phase 1) | 定时触发              | 引用文件                          |
-|----------------------------|------------------------------------------------------------------------------------------------------------------|----------------|-----------------------|-----------------------------------|
-| `gitea-runner-ubuntu.yml`  | `gitea-runner-ubuntu` + 8 扩展 (jdk21 / jdk25 / graalvm-jdk21 / graalvm-jdk25 / jmeter / flutter / godot / rust) | ubuntu 双架构  | Gitea 触发 周六 03:00 | `gitea-runner-ubuntu/Dockerfile`  |
-| `gitea-runner-windows.yml` | `gitea-runner-windows` + flutter / godot / rust 扩展                                                             | windows        | Gitea 触发 周六 03:00 | `gitea-runner-windows/Dockerfile` |
-| `k3s.yml`                  | `gsc-hub/k3s:<ts>-x86_64`                                                                                        | ubuntu         | Gitea 触发 周六 03:00 | `k3s/Dockerfile`                  |
-| `dumbproxy.yml`            | `gsc-hub/dumbproxy:<ts>-x86_64`                                                                                  | ubuntu         | Gitea 触发 周六 03:00 | `dumbproxy/Dockerfile`            |
-| `mirrorproxy.yml`          | `gsc-hub/mirrorproxy:<ts>-x86_64`                                                                                | ubuntu         | Gitea 触发 周六 03:00 | `mirrorproxy/Dockerfile`          |
-| `ttyd.yml`                 | `gsc-hub/ttyd:<ts>-x86_64`                                                                                       | ubuntu         | Gitea 触发 周六 03:00 | `ttyd/Dockerfile`                 |
-| `audio-cpp.yml`            | `gsc-hub/audio-cpp:<ts>-x86_64`                                                                                  | ubuntu         | Gitea 触发 周六 03:00 | `audio-cpp/Dockerfile`            |
-| `unbound.yml`              | `gsc-hub/unbound:<ts>-x86_64`                                                                                    | ubuntu         | Gitea 触发 周六 03:00 | `unbound/Dockerfile`              |
-| `comfyui.yml`              | `gsc-hub/comfyui:<ts>-x86_64`                                                                                    | pytorch        | Gitea 触发 周六 03:00 | `comfyui/Dockerfile`              |
+| Workflow                   | 镜像                                                                                                                      | 依赖 (Phase 1) | 定时触发              | 引用文件                          |
+|--------------------------|-------------------------------------------------------------------------------------------------------------------------|--------------|---------------------|---------------------------------|
+| `gitea-runner-ubuntu.yml`  | `gitea-runner-ubuntu` + 9 扩展 (jdk21 / jdk25 / graalvm-jdk21 / graalvm-jdk25 / jmeter / flutter / godot / rust / unreal) | ubuntu 双架构  | Gitea 触发 周六 03:00 | `gitea-runner-ubuntu/Dockerfile`  |
+| `gitea-runner-windows.yml` | `gitea-runner-windows` + flutter / godot / rust 扩展                                                                      | windows        | Gitea 触发 周六 03:00 | `gitea-runner-windows/Dockerfile` |
+| `k3s.yml`                  | `gsc-hub/k3s:<ts>-x86_64`                                                                                                 | ubuntu         | Gitea 触发 周六 03:00 | `k3s/Dockerfile`                  |
+| `dumbproxy.yml`            | `gsc-hub/dumbproxy:<ts>-x86_64`                                                                                           | ubuntu         | Gitea 触发 周六 03:00 | `dumbproxy/Dockerfile`            |
+| `mirrorproxy.yml`          | `gsc-hub/mirrorproxy:<ts>-x86_64`                                                                                         | ubuntu         | Gitea 触发 周六 03:00 | `mirrorproxy/Dockerfile`          |
+| `ttyd.yml`                 | `gsc-hub/ttyd:<ts>-x86_64`                                                                                                | ubuntu         | Gitea 触发 周六 03:00 | `ttyd/Dockerfile`                 |
+| `audio-cpp.yml`            | `gsc-hub/audio-cpp:<ts>-x86_64`                                                                                           | ubuntu         | Gitea 触发 周六 03:00 | `audio-cpp/Dockerfile`            |
+| `unbound.yml`              | `gsc-hub/unbound:<ts>-x86_64`                                                                                             | ubuntu         | Gitea 触发 周六 03:00 | `unbound/Dockerfile`              |
+| `comfyui.yml`              | `gsc-hub/comfyui:<ts>-x86_64`                                                                                             | pytorch        | Gitea 触发 周六 03:00 | `comfyui/Dockerfile`              |
 
 > `gitea-runner-ubuntu.yml` 和 `gitea-runner-windows.yml` 内部已通过 `needs:` 保证 base 先于扩展构建。
-> `ubuntu.yml` 与 `gitea-runner-ubuntu.yml` 构建 x86_64 与 aarch64 双架构镜像，flutter 扩展仅 x86_64。
+> `ubuntu.yml` 与 `gitea-runner-ubuntu.yml` 构建 x86_64 与 aarch64 双架构镜像，flutter 与 unreal 扩展仅 x86_64。
 
 ### 独立工作流（无依赖，随时触发）
 
@@ -285,6 +288,14 @@
 - Godot 版本由构建参数 `GODOT_VERSION` 指定（当前 `4.7.2`），须与工程内的
   `GODOT_VERSION` 及导出模板目录名（`4.7.2.stable`）保持一致；导出模板只保留
   Web 与 Windows 平台以控制镜像体积。Windows 侧的解压依赖 7-Zip。
+- `unreal` 扩展镜像为工具链型（仅 x86_64，UE 官方 Linux 平台只支持 x86_64）：
+  Epic 未提供免登录的 Linux 引擎分发（官方容器 `ghcr.io/epicgames/unreal-engine`
+  与 GitHub 源码仓库均需 Epic 账号授权），镜像不内嵌引擎，引擎由 job 挂载或下载
+  提供；镜像预置 UnrealBuildTool 运行所需的 .NET SDK `10.0.404`（构建参数
+  `DOTNET_VERSION` 可覆盖）与 UE headless 运行库（X11/GL/ALSA 等）。
+- Unreal Engine 面向 `5.8` 线（当前 `5.8.4`；`5.9` 尚未正式 GA，发布后再评估跟进）；
+  5.7-5.9 时代的 Linux 编译要求为 clang `20.1.8` / 原生工具链 v26，由引擎
+  `Setup.sh` 自动下载，基础镜像的 apt clang 仅作引导。
 - **查询地址** 列为该行版本数据的取数页面；标注 "-" 表示跟随 apt / latest 策略，
   无上游版本可查（可在镜像内用 `apt-cache policy <包名>` 验证实际安装版本）。
 - `audio.cpp` 另有模型变体 tag（如 `v0.9.2-drama3-base-small`）与应用版本同源，

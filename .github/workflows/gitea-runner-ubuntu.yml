@@ -99,11 +99,14 @@ jobs:
       fail-fast: false
       matrix:
         arch: [ x86_64, aarch64 ]
-        extension: [ jdk21, jdk25, graalvm-jdk21, graalvm-jdk25, jmeter, flutter, godot, rust ]
+        extension: [ jdk21, jdk25, graalvm-jdk21, graalvm-jdk25, jmeter, flutter, godot, rust, unreal ]
         exclude:
           # Flutter 官方未发布 linux-arm64 的 Dart SDK 与 Android 构建工具链二进制，aarch64 暂不支持
           - arch: aarch64
             extension: flutter
+          # Unreal 官方仅提供并支持 Linux x86_64 平台（工具链与发行库均只发布 x86_64）
+          - arch: aarch64
+            extension: unreal
         include:
           - arch: x86_64
             runs-on: ubuntu-26.04

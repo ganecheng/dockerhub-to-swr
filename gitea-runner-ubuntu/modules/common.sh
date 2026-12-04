@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 共享安装函数库：架构检测、JDK/GraalVM/Maven/JMeter/Godot/Rust 安装
+# 共享安装函数库：架构检测、JDK/GraalVM/Maven/JMeter/Godot/Rust/dotnet/UE 运行库安装
 set -exuo pipefail
 
 # 封装 curl：统一超时和重试策略（与基础镜像 Dockerfile 一致）
@@ -344,4 +344,58 @@ function install_nsis_tools() {
 
   echo ">>> NSIS plugins ready:"
   ls -lh "$cache_root"
+}
+
+# 架构检测：将 uname -m 映射为 .NET 官方发行包的 RID 架构标识
+function detect_dotnet_arch() {
+  local arch
+  arch=$(uname -m)
+  case "$arch" in
+    x86_64)  echo "x64" ;;
+    aarch64) echo "arm64" ;;
+    *) echo "ERROR: Unsupported architecture: $arch" >&2; exit 1 ;;
+  esac
+}
+
+# 安装 Unreal Engine headless 运行所需的系统库
+# 说明: 引擎命令行（UnrealEditor-Cmd 的 cook/build 等任务）以 headless 方式运行时仍会
+#       dlopen X11/GL/ALSA 等库，这里按 UE 容器实践预装一组轻量运行库；
+#       libasound2 在 t64 过渡代（24.04）改名 libasound2t64，两个名字逐个尝试。
+function install_unreal_runtime_deps() {
+  echo ">>> Installing Unreal Engine headless runtime dependencies..."
+  apt-get update
+  apt-get install --no-install-recommends -y \
+    libicu-dev \
+    libx11-6 libxcursor1 libxext6 libxfixes3 libxi6 libxinerama1 \
+    libxrandr2 libxrender1 libxxf86vm1 libxxf86dga1 libsm6 libice6 \
+    libgl1 libegl1 libopengl0 libglx0 libgbm1 \
+    xdg-user-dirs
+  apt-get install --no-install-recommends -y libasound2 \
+    || apt-get install --no-install-recommends -y libasound2t64
+  rm -rf /var/lib/apt/lists/*
+}
+
+# 安装 .NET SDK（UnrealBuildTool / UnrealHeaderTool 的宿主运行时）
+# 参数: $1 - SDK 版本号（如 10.0.404）
+# 安装路径: /opt/dotnet（由 Dockerfile ENV 指定 DOTNET_ROOT 并加入 PATH）
+# 说明: SDK 压缩包约 230 MB，curl 封装里的 --max-time 300 会中途掐断，
+#       这里单独放宽到 30 分钟
+function install_dotnet_sdk() {
+  local version=${1:?}
+  local dotnet_arch
+  dotnet_arch=$(detect_dotnet_arch)
+
+  echo ">>> Installing .NET SDK ${version} (arch: ${dotnet_arch})..."
+  command curl -sSfL --connect-timeout 10 --max-time 1800 --retry 3 --retry-all-errors \
+    "https://builds.dotnet.microsoft.com/dotnet/Sdk/${version}/dotnet-sdk-${version}-linux-${dotnet_arch}.tar.gz" \
+    -o /tmp/dotnet-sdk.tar.gz
+  mkdir -p /opt/dotnet
+  tar -xzf /tmp/dotnet-sdk.tar.gz -C /opt/dotnet
+  rm -f /tmp/dotnet-sdk.tar.gz
+
+  export DOTNET_ROOT=/opt/dotnet
+  export PATH="${DOTNET_ROOT}:${PATH}"
+
+  echo ">>> .NET SDK ${version} installed:"
+  dotnet --version
 }
