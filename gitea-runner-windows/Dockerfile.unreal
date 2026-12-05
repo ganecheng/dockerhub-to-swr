@@ -1,0 +1,62 @@
+# escape=`
+
+# 基于 gitea-runner-windows 叠加 Unreal Engine 5.8 构建工具链
+# 参考 adamrehn/ue4-docker 的 ue4-build-prerequisites（Windows）：
+# 工具链型扩展，不内嵌引擎本体，引擎由 job 挂载或下载提供
+
+# 完整版 Windows Server 镜像（含桌面体验），为 Server Core 补齐 UE 运行所需的系统 DLL
+# 注: ARG 必须声明在首个 FROM 之前，后续 FROM 才能引用
+ARG DLL_SRC_IMAGE=mcr.microsoft.com/windows/server:ltsc2025
+ARG BASE_IMAGE
+
+FROM ${DLL_SRC_IMAGE} AS ue-dlls
+
+FROM ${BASE_IMAGE}
+
+# 构建参数：.NET SDK 版本号（UnrealBuildTool 的宿主运行时，与 ubuntu-unreal 对齐）
+ARG DOTNET_VERSION=10.0.404
+
+ENV DOTNET_VERSION=${DOTNET_VERSION} `
+    DOTNET_ROOT="C:\opt\dotnet" `
+    DOTNET_CLI_TELEMETRY_OPTOUT=1
+
+# 从完整版镜像收集 Server Core 缺失的系统 DLL（DirectX/Media/OpenGL/XInput 等），
+# 清单与 ue4-docker 的 ue4-build-prerequisites 一致
+COPY --from=ue-dlls `
+    C:\Windows\System32\avicap32.dll `
+    C:\Windows\System32\avifil32.dll `
+    C:\Windows\System32\avrt.dll `
+    C:\Windows\System32\d3d10warp.dll `
+    C:\Windows\System32\D3DSCache.dll `
+    C:\Windows\System32\dsound.dll `
+    C:\Windows\System32\dxva2.dll `
+    C:\Windows\System32\glu32.dll `
+    C:\Windows\System32\InputHost.dll `
+    C:\Windows\System32\ksuser.dll `
+    C:\Windows\System32\mf.dll `
+    C:\Windows\System32\mfcore.dll `
+    C:\Windows\System32\mfplat.dll `
+    C:\Windows\System32\MFPlay.dll `
+    C:\Windows\System32\mfreadwrite.dll `
+    C:\Windows\System32\msacm32.dll `
+    C:\Windows\System32\msdmo.dll `
+    C:\Windows\System32\msvfw32.dll `
+    C:\Windows\System32\opengl32.dll `
+    C:\Windows\System32\RESAMPLEDMO.DLL `
+    C:\Windows\System32\qwave.dll `
+    C:\Windows\System32\ResourcePolicyClient.dll `
+    C:\Windows\System32\XInput1_4.dll `
+    C:/GatheredDLLs/
+
+# 模块化安装脚本（Git Bash 版）
+COPY gitea-runner-windows/modules/common.sh gitea-runner-windows/modules/unreal.sh C:/tmp/
+
+# Git Bash 执行安装脚本：归位系统 DLL → DirectX/DXC/Vulkan 运行库 → .NET SDK
+# pwsh 不因原生命令非零退出而中止，需显式检查 $LASTEXITCODE
+RUN bash /c/tmp/unreal.sh; if ($LASTEXITCODE -ne 0) { throw ('unreal.sh 执行失败，退出码: {0}' -f $LASTEXITCODE) }; Remove-Item -Recurse -Force C:\GatheredDLLs, C:\tmp -ErrorAction SilentlyContinue
+
+# 追加 .NET 到系统 PATH
+# 含变量展开须 \"...\" 转义双引号，否则 pwsh 剥离引号致 ';' 误解析
+RUN [Environment]::SetEnvironmentVariable('PATH', \"${env:PATH};${env:DOTNET_ROOT}\", 'Machine')
+
+ENV GITEA_RUNNER_LABELS_DEFAULT='windows-latest,windows-2022,windows-unreal'

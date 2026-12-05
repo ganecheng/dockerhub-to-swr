@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/Gitea Runner/Flutter/7-Zip/Godot/Rust 安装
+# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/Gitea Runner/Flutter/7-Zip/Godot/Rust/Unreal/.NET 安装
 # 对应 Linux 版的 modules/common.sh
 # VS Build Tools 和 NuGet 已由基础镜像 (windows) 提供，无需在此安装
 
@@ -480,4 +480,151 @@ function install_ninja() {
     choco install ninja -y --no-progress
   fi
   ninja --version
+}
+
+# 归位 UE 运行所需的系统 DLL（Dockerfile.unreal 已从完整版 Windows 镜像收集到 C:/GatheredDLLs）
+# 说明: Server Core 缺 DirectX/Media/OpenGL 等库，UE 命令行工具 headless 运行仍会加载；
+#       与目标 System32 同名已存在的文件跳过，避免覆盖系统文件
+function install_unreal_system_dlls() {
+  local src_dir=C:/GatheredDLLs
+  local dest_dir=/c/Windows/System32
+
+  echo ">>> Installing UE system DLLs from $src_dir to C:\\Windows\\System32..."
+  if [[ ! -d "$src_dir" ]]; then
+    echo "ERROR: 收集目录不存在: $src_dir（需由 Dockerfile.unreal 的 COPY 阶段创建）" >&2
+    exit 1
+  fi
+
+  local file
+  for file in "$src_dir"/*; do
+    local name
+    name=$(basename "$file")
+    if [[ -f "$dest_dir/$name" ]]; then
+      echo ">>> Skip existing DLL: $name"
+      continue
+    fi
+    cp -f "$file" "$dest_dir/"
+  done
+
+  echo ">>> UE system DLLs ready"
+}
+
+# 安装 DirectX Jun2010 redist 里的运行库 DLL（Server Core 缺失，UE 运行时依赖）
+# 说明: 自解压包约 100 MB，curl 封装里的 --max-time 300 会中途掐断，单独放宽到 30 分钟；
+#       SFX 的 /Q /T: 是 cmd 风格参数，经 cmd //c 调用避免 Git Bash 的 MSYS 路径改写
+function install_unreal_directx_runtime() {
+  local tmp_dir=C:/tmp/ue-directx
+  local win_dir=${tmp_dir//\//\\}
+  local system32='C:\Windows\System32'
+  local dest_dir=/c/Windows/System32
+
+  echo ">>> Installing DirectX runtime DLLs..."
+  rm -rf "$tmp_dir"
+  mkdir -p "$tmp_dir/extracted"
+
+  command curl -sSfL --connect-timeout 10 --max-time 1800 --retry 3 --retry-all-errors \
+    "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe" \
+    -o "$tmp_dir/directx_redist.exe"
+  cmd //c "${win_dir}\\directx_redist.exe /Q /T:${win_dir}\\extracted"
+
+  # 与 ue4-docker 一致的四个 x64 cab 及其产出的 DLL
+  local expand=/c/Windows/System32/expand.exe
+  $expand "$tmp_dir/extracted/APR2007_xinput_x64.cab" -F:xinput1_3.dll "$system32\\"
+  $expand "$tmp_dir/extracted/Jun2010_D3DCompiler_43_x64.cab" -F:D3DCompiler_43.dll "$system32\\"
+  $expand "$tmp_dir/extracted/Feb2010_X3DAudio_x64.cab" -F:X3DAudio1_7.dll "$system32\\"
+  $expand "$tmp_dir/extracted/Jun2010_XAudio_x64.cab" -F:XAPOFX1_5.dll "$system32\\"
+  $expand "$tmp_dir/extracted/Jun2010_XAudio_x64.cab" -F:XAudio2_7.dll "$system32\\"
+
+  local required=(
+    xinput1_3.dll D3DCompiler_43.dll X3DAudio1_7.dll XAPOFX1_5.dll XAudio2_7.dll
+  )
+  local file
+  for file in "${required[@]}"; do
+    if [[ ! -f "$dest_dir/$file" ]]; then
+      echo "ERROR: DirectX 运行库缺少文件: $file" >&2
+      exit 1
+    fi
+  done
+  rm -rf "$tmp_dir"
+
+  echo ">>> DirectX runtime DLLs ready: ${required[*]}"
+}
+
+# 安装 DirectX Shader Compiler 的 dxcompiler.dll/dxil.dll 到 System32（DXR 着色器编译依赖）
+# 说明: 引擎自带 ThirdParty 版本，系统级副本是 Server Core 无自带时的兜底
+function install_unreal_dxc() {
+  local tmp_dir=C:/tmp/ue-dxc
+
+  echo ">>> Installing DirectX Shader Compiler..."
+  rm -rf "$tmp_dir"
+  mkdir -p "$tmp_dir"
+
+  curl "https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.10.2611/dxc_2026_11_26.zip" \
+    -o "$tmp_dir/dxc.zip"
+  pwsh -NoProfile -Command "Expand-Archive -Path 'C:/tmp/ue-dxc/dxc.zip' -DestinationPath 'C:/tmp/ue-dxc/extracted' -Force"
+
+  local required=(dxcompiler.dll dxil.dll)
+  local file
+  for file in "${required[@]}"; do
+    if [[ ! -f "$tmp_dir/extracted/bin/x64/$file" ]]; then
+      echo "ERROR: DXC 压缩包缺少文件: bin/x64/$file" >&2
+      exit 1
+    fi
+    cp -f "$tmp_dir/extracted/bin/x64/$file" 'C:\Windows\System32\'
+  done
+  rm -rf "$tmp_dir"
+
+  echo ">>> DXC ready: ${required[*]}"
+}
+
+# 安装 Vulkan 运行时加载器 vulkan-1.dll 到 System32（UE Vulkan RHI 依赖）
+# 说明: ue4-docker 钉定 1.4.304.0；新版 SDK 已改用其它资产命名，Components 包仅此版本提供
+function install_unreal_vulkan_runtime() {
+  local tmp_dir=C:/tmp/ue-vulkan
+
+  echo ">>> Installing Vulkan runtime loader..."
+  rm -rf "$tmp_dir"
+  mkdir -p "$tmp_dir"
+
+  curl "https://sdk.lunarg.com/sdk/download/1.4.304.0/windows/VulkanRT-1.4.304.0-Components.zip?u=" \
+    -o "$tmp_dir/vulkanrt.zip"
+  pwsh -NoProfile -Command "Expand-Archive -Path 'C:/tmp/ue-vulkan/vulkanrt.zip' -DestinationPath 'C:/tmp/ue-vulkan/extracted' -Force"
+
+  local dll="$tmp_dir/extracted/VulkanRT-1.4.304.0-Components/x64/vulkan-1.dll"
+  if [[ ! -f "$dll" ]]; then
+    echo "ERROR: VulkanRT 压缩包缺少 x64/vulkan-1.dll" >&2
+    exit 1
+  fi
+  cp -f "$dll" 'C:\Windows\System32\'
+  rm -rf "$tmp_dir"
+
+  echo ">>> vulkan-1.dll ready"
+}
+
+# 安装 .NET SDK（UnrealBuildTool / UnrealHeaderTool 的宿主运行时，Windows 版）
+# 参数: $1 - SDK 版本号（如 10.0.404）
+# 安装路径: ${DOTNET_ROOT:-C:/opt/dotnet}（由 Dockerfile ENV 指定并加入系统 PATH）
+# 说明: SDK 压缩包约 230 MB，curl 封装里的 --max-time 300 会中途掐断，
+#       这里单独放宽到 30 分钟
+function install_dotnet_sdk() {
+  local version=${1:?}
+  local dotnet_root=${DOTNET_ROOT:-C:/opt/dotnet}
+  dotnet_root=${dotnet_root//\\//}
+  local win_root=${dotnet_root//\//\\}
+  local tmp_dir=C:/tmp/ue-dotnet
+
+  echo ">>> Installing .NET SDK ${version} (win-x64) to ${dotnet_root}..."
+  rm -rf "$tmp_dir"
+  mkdir -p "$tmp_dir" "$dotnet_root"
+
+  command curl -sSfL --connect-timeout 10 --max-time 1800 --retry 3 --retry-all-errors \
+    "https://builds.dotnet.microsoft.com/dotnet/Sdk/${version}/dotnet-sdk-${version}-win-x64.zip" \
+    -o "$tmp_dir/dotnet.zip"
+  pwsh -NoProfile -Command "Expand-Archive -Path 'C:/tmp/ue-dotnet/dotnet.zip' -DestinationPath '${win_root}' -Force"
+  rm -rf "$tmp_dir"
+
+  export PATH="$(cygpath -u "$dotnet_root"):${PATH}"
+
+  echo ">>> .NET SDK ${version} installed:"
+  "$dotnet_root/dotnet.exe" --version
 }

@@ -26,14 +26,16 @@ gitea-runner-windows/               ← 基础镜像
 ├── run.sh                         # 容器入口脚本（Git Bash，Runner 注册、守护进程）
 ├── config.template.yaml            # Runner 配置文件模板（环境变量占位符）
 ├── modules/                        # 模块化安装脚本
-│   ├── common.sh                   # 共享函数库 (Node.js/Qwen Code CLI/Gitea Runner/Flutter/7-Zip/Godot/Rust 安装)
+│   ├── common.sh                   # 共享函数库 (Node.js/Qwen Code CLI/Gitea Runner/Flutter/7-Zip/Godot/Rust/Unreal/.NET 安装)
 │   ├── setup.sh                    # 基础镜像安装脚本 (Node.js + Qwen Code + Gitea Runner)
 │   ├── flutter.sh                  # Flutter SDK 安装模块
 │   ├── godot.sh                    # 7-Zip + Godot 编辑器与导出模板安装模块
-│   └── rust.sh                     # Rust 工具链 + cargo-packager + NSIS 缓存安装模块
+│   ├── rust.sh                     # Rust 工具链 + cargo-packager + NSIS 缓存安装模块
+│   └── unreal.sh                   # Unreal Engine 构建工具链安装模块
 ├── Dockerfile.flutter               # gitea-runner-windows-flutter
 ├── Dockerfile.godot                 # gitea-runner-windows-godot
 ├── Dockerfile.rust                  # gitea-runner-windows-rust
+├── Dockerfile.unreal                # gitea-runner-windows-unreal
 └── README.md
 ```
 
@@ -45,6 +47,7 @@ gitea-runner-windows/               ← 基础镜像
 | `gitea-runner-windows-flutter`   | `Dockerfile.flutter`   | + Flutter 3.50.0 (仅 Windows 桌面)                                                                   | `windows-latest,windows-2022,windows-flutter`   |
 | `gitea-runner-windows-godot`     | `Dockerfile.godot`     | + 7-Zip + Godot 4.7.2 (Windows 桌面 + Web 导出模板)                                                  | `windows-latest,windows-2022,windows-godot`     |
 | `gitea-runner-windows-rust`      | `Dockerfile.rust`      | + Rust 1.100.1 (rustfmt/clippy) + cargo-packager 0.11.8 + NSIS 3.09 缓存 + vcvars64 环境             | `windows-latest,windows-2022,windows-rust`      |
+| `gitea-runner-windows-unreal`    | `Dockerfile.unreal`    | + UE 系统运行库 (DirectX/DXC/Vulkan) + .NET SDK 10.0.404 (UnrealBuildTool)                            | `windows-latest,windows-2022,windows-unreal`    |
 
 > windows 已包含：Windows Server Core ltsc2025 + VS Build Tools 2022 (MSVC v143, Windows SDK, CMake) + Git for
 > Windows（Chocolatey 最新版，含 Git Bash）+ NuGet + PowerShell 7
@@ -67,6 +70,51 @@ gitea-runner-windows/               ← 基础镜像
 > Git Bash 的 `/usr/bin/link.exe` 会遮蔽 MSVC 的 `link.exe`，导致链接失败。
 > 为规避 Windows 容器层导入（hcsshim ImportLayer 0x3），rustup 的 `cargo.exe`/`rustc.exe`
 > 等代理已替换为 `rustup.exe` 的独立副本，而不是 symlink/hardlink。
+
+> `unreal` 扩展面向 Unreal Engine 5.8 Windows 游戏开发（当前 5.8.4，5.9 正式发布后再跟进），
+> 为工具链型镜像（参考 adamrehn/ue4-docker 的 ue4-build-prerequisites）：Epic 无免登录的
+> Windows 引擎分发，镜像不内嵌引擎本体，引擎由 job 挂载或下载提供。镜像补齐 Server Core
+> 缺失的 UE 运行库——完整版 Windows（`mcr.microsoft.com/windows/server:ltsc2025`）中的
+> DirectX/Media/OpenGL 系统 DLL、DirectX Jun2010 redist 运行库、DirectX Shader Compiler
+> (`dxcompiler.dll`/`dxil.dll` 1.10.2611) 与 Vulkan RT 1.4.304.0 (`vulkan-1.dll`)——并预装
+> UnrealBuildTool 所需的 .NET SDK `10.0.404`（构建参数 `DOTNET_VERSION` 可覆盖）。
+> UE 5.8 要求 VS 2022 ≥ 17.14 / MSVC ≥ 14.38 / Windows SDK ≥ 10.0.22621，基础镜像
+> 的 VS Build Tools 2022 已满足；引擎制作 Installed Build 所需的 `pdbcopy.exe`（WDK）
+> 未预装，如需制作 Installed Build 请在 job 内自行提供。
+
+## Unreal 引擎分发（`unreal` 扩展）
+
+镜像不含引擎本体。Epic 预编译引擎（Launcher 安装版）没有免登录下载渠道，CI 内现装
+或源码编译均不可行，统一走「一次人工安装 + MinIO 离线分发」：
+
+1. 本机安装 Epic Games Launcher，安装 Unreal Engine 5.8——Launcher 装好的就是
+   预编译引擎（Rocket build），无需源码编译
+
+2. 压缩引擎目录并上传 MinIO（复用 gsc 系列 CI 的 MinIO 上传模式）：
+
+   ```powershell
+   7z a UE_5.8.4-win64.7z "C:\Program Files\Epic Games\UE_5.8"
+   ```
+
+3. job 内下载解压即可构建，无需注册表或安装器（runner 需有 7-Zip，可先
+   `choco install 7zip`）：
+
+   ```yaml
+   - name: 下载解压引擎
+     shell: bash
+     run: |
+       curl -fL -o engine.7z "<MinIO 地址>/ue/UE_5.8.4-win64.7z"
+       7z x engine.7z -o"$GITHUB_WORKSPACE/UE_5.8" > /dev/null
+
+   - name: 构建
+     shell: bash
+     run: |
+       "$GITHUB_WORKSPACE/UE_5.8/Engine/Build/BatchFiles/RunUAT.bat" \
+         BuildCookRun -project="MyGame/MyGame.uproject" \
+         -platform=Win64 -build -cook -stage -pak -archive
+   ```
+
+> 换引擎版本只需重复第 1-2 步并更新 MinIO 里的压缩包，镜像侧无需改动。
 
 ## 本地构建
 
