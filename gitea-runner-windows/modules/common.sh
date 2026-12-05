@@ -602,7 +602,8 @@ function install_unreal_vulkan_runtime() {
 }
 
 # 安装 .NET SDK（UnrealBuildTool / UnrealHeaderTool 的宿主运行时，Windows 版）
-# 参数: $1 - SDK 版本号（如 10.0.404）
+# 参数: $1 - SDK 版本号（如 10.0.404 / 9.0.315；注意是 SDK 版本而非 Runtime 补丁号，
+#            Runtime 9.0.17 对应的 SDK 是 9.0.315，填 Runtime 号会 404）
 # 安装路径: ${DOTNET_ROOT:-C:/opt/dotnet}（由 Dockerfile ENV 指定并加入系统 PATH）
 # 说明: SDK 压缩包约 230 MB，curl 封装里的 --max-time 300 会中途掐断，
 #       这里单独放宽到 30 分钟
@@ -617,9 +618,14 @@ function install_dotnet_sdk() {
   rm -rf "$tmp_dir"
   mkdir -p "$tmp_dir" "$dotnet_root"
 
-  command curl -sSfL --connect-timeout 10 --max-time 1800 --retry 3 --retry-all-errors \
+  if ! command curl -sSfL --connect-timeout 10 --max-time 1800 --retry 3 --retry-all-errors \
     "https://builds.dotnet.microsoft.com/dotnet/Sdk/${version}/dotnet-sdk-${version}-win-x64.zip" \
-    -o "$tmp_dir/dotnet.zip"
+    -o "$tmp_dir/dotnet.zip"; then
+    echo "ERROR: .NET SDK ${version} 下载失败。404 时请确认传入的是 SDK 版本号" >&2
+    echo "       （形如 9.0.315 / 10.0.404），而非 Runtime 补丁号（如 9.0.17）。" >&2
+    echo "       版本对应关系见 https://builds.dotnet.microsoft.com/dotnet/release-metadata/" >&2
+    exit 1
+  fi
   pwsh -NoProfile -Command "Expand-Archive -Path 'C:/tmp/ue-dotnet/dotnet.zip' -DestinationPath '${win_root}' -Force"
   rm -rf "$tmp_dir"
 
