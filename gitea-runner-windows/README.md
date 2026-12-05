@@ -27,7 +27,7 @@ gitea-runner-windows/               ← 基础镜像
 ├── config.template.yaml            # Runner 配置文件模板（环境变量占位符）
 ├── modules/                        # 模块化安装脚本
 │   ├── common.sh                   # 共享函数库 (Node.js/Qwen Code CLI/Gitea Runner/Flutter/7-Zip/Godot/Rust 安装)
-│   ├── setup.sh                    # 基础镜像安装脚本 (Node.js + Qwen Code + Gitea Runner)
+│   ├── setup.sh                    # 基础镜像安装脚本 (Node.js + Qwen Code + Forma + Gitea Runner)
 │   ├── flutter.sh                  # Flutter SDK 安装模块
 │   ├── godot.sh                    # 7-Zip + Godot 编辑器与导出模板安装模块
 │   └── rust.sh                     # Rust 工具链 + cargo-packager + NSIS 缓存安装模块
@@ -39,12 +39,12 @@ gitea-runner-windows/               ← 基础镜像
 
 ## 镜像列表
 
-| 镜像名称                         | Dockerfile             | 包含组件                                                                                             | Runner 标签                                     |
-|----------------------------------|------------------------|------------------------------------------------------------------------------------------------------|-------------------------------------------------|
-| `gitea-runner-windows`           | `Dockerfile`           | windows 全部组件 + Node.js 26.14.0 + Qwen Code + Python 3 (Chocolatey) + Gitea Runner 6.1.0          | `windows-latest,windows-2022`                   |
-| `gitea-runner-windows-flutter`   | `Dockerfile.flutter`   | + Flutter 3.50.0 (仅 Windows 桌面)                                                                   | `windows-latest,windows-2022,windows-flutter`   |
-| `gitea-runner-windows-godot`     | `Dockerfile.godot`     | + 7-Zip + Godot 4.7.2 (Windows 桌面 + Web 导出模板)                                                  | `windows-latest,windows-2022,windows-godot`     |
-| `gitea-runner-windows-rust`      | `Dockerfile.rust`      | + Rust 1.100.1 (rustfmt/clippy) + cargo-packager 0.11.8 + NSIS 3.09 缓存 + vcvars64 环境             | `windows-latest,windows-2022,windows-rust`      |
+| 镜像名称                           | Dockerfile           | 包含组件                                                                                                             | Runner 标签                                     |
+|--------------------------------|----------------------|------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
+| `gitea-runner-windows`         | `Dockerfile`         | windows 全部组件 + Node.js 26.14.0 + Qwen Code + Python 3 (Chocolatey) + Forma 0.4.5 (WASM) + Gitea Runner 6.1.0     | `windows-latest,windows-2022`                 |
+| `gitea-runner-windows-flutter` | `Dockerfile.flutter` | + Flutter 3.50.0 (仅 Windows 桌面)                                                                                  | `windows-latest,windows-2022,windows-flutter` |
+| `gitea-runner-windows-godot`   | `Dockerfile.godot`   | + 7-Zip + Godot 4.7.2 (Windows 桌面 + Web 导出模板)                                                                    | `windows-latest,windows-2022,windows-godot`   |
+| `gitea-runner-windows-rust`    | `Dockerfile.rust`    | + Rust 1.100.1 (rustfmt/clippy) + cargo-packager 0.11.8 + NSIS 3.09 缓存 + vcvars64 环境                             | `windows-latest,windows-2022,windows-rust`    |
 
 > windows 已包含：Windows Server Core ltsc2025 + VS Build Tools 2022 (MSVC v143, Windows SDK, CMake) + Git for
 > Windows（Chocolatey 最新版，含 Git Bash）+ NuGet + PowerShell 7
@@ -68,6 +68,13 @@ gitea-runner-windows/               ← 基础镜像
 > 为规避 Windows 容器层导入（hcsshim ImportLayer 0x3），rustup 的 `cargo.exe`/`rustc.exe`
 > 等代理已替换为 `rustup.exe` 的独立副本，而不是 symlink/hardlink。
 
+> 基础镜像内置 Forma（可用 `FORMA_VERSION` 覆盖版本）：纯 Rust 无头 3D 建模引擎，
+> 面向 AI agent 提供 CLI 与 MCP server，job 内用 `forma eval --strict --out
+> part.glb script.forma` 即可生成模型并预览渲染。上游 GitHub Releases 只发布
+> Linux musl 二进制，Windows 侧经 npm 包 `forma-3d` 全局安装（WASM 实现，依赖
+> Node.js），命令名与 Linux 版一致（`forma` / `forma-3d` / `forma-mcp` /
+> `forma-3d-mcp`），但 WASM 版不支持本地 `load()` 与 `forma inspect`。
+
 
 ## 本地构建
 
@@ -81,7 +88,7 @@ docker build -f gitea-runner-windows/Dockerfile.flutter --build-arg BASE_IMAGE=g
 
 ## 工作原理
 
-基础镜像在 windows 之上补充 Node.js、Qwen Code CLI 和 Gitea Runner 二进制，扩展镜像在此基础上安装特定工具（Flutter SDK
+基础镜像在 windows 之上补充 Node.js、Qwen Code CLI、Forma 和 Gitea Runner 二进制，扩展镜像在此基础上安装特定工具（Flutter SDK
 等）。构建时通过 `ARG BASE_IMAGE` 引用基础镜像，无需手动处理任何依赖关系。
 
 ### 启动流程（`run.sh`）

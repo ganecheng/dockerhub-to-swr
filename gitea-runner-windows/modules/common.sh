@@ -122,6 +122,27 @@ function install_qwen_code() {
   "$npm_global_home/qwen.cmd" --version
 }
 
+# 安装 Forma（无头 3D 建模 CLI，npm 全局安装 WASM 版）
+# 参数: $1 - Forma 版本号（必传，由 setup.sh 从 ENV FORMA_VERSION 传入）
+# 全局安装目录: 通过 NPM_GLOBAL_HOME 环境变量指定 (默认 C:/opt/npm)
+# 说明: 上游 GitHub Releases 只发布 Linux musl 二进制，Windows 侧改用 npm 包
+#       forma-3d（WASM 实现，依赖 Node.js >= 18）；包内同时提供 forma / forma-3d /
+#       forma-mcp / forma-3d-mcp 四个命令，命令名与 Linux 版一致，但 WASM 版不支持
+#       本地 load() 与 forma inspect
+function install_forma() {
+  local version=${1:?}
+  local node_home=${NODE_HOME:-C:/Program Files/nodejs}
+  local npm_global_home=${NPM_GLOBAL_HOME:-C:/opt/npm}
+
+  echo ">>> Installing Forma $version to $npm_global_home..."
+
+  # npm 在 Windows 的默认全局前缀为 %APPDATA%\npm（不在 PATH 中），显式指定前缀以便 forma 可直接调用
+  NPM_CONFIG_PREFIX="$npm_global_home" "$node_home/npm.cmd" install -g "forma-3d@${version}"
+
+  echo ">>> Forma $version installed:"
+  "$npm_global_home/forma.cmd" --version
+}
+
 # 安装 Gitea Runner
 # 参数: $1 - Gitea Runner 版本号（必传，由 setup.sh 从 ENV GITEA_RUNNER_VERSION 传入）
 # 安装路径: 通过 GITEA_RUNNER_HOME 环境变量指定 (默认 C:/opt/bin)

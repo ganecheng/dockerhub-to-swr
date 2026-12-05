@@ -20,6 +20,8 @@ ARG HELM_VERSION=4.3.2
 ARG GH_VERSION=2.106.0
 # 构建参数：Gitea CLI (tea) 版本号
 ARG TEA_VERSION=0.16.0
+# 构建参数：Forma 版本号（纯 Rust 无头 3D 建模 CLI，面向 AI agent）
+ARG FORMA_VERSION=0.4.5
 # 构建参数：Runner 默认标签的架构后缀（x86_64 构建为空，aarch64 构建为 -aarch64）
 ARG ARCH_SUFFIX
 
@@ -108,6 +110,15 @@ RUN <<EOF
   curl "https://gitea.com/gitea/tea/releases/download/v${TEA_VERSION}/tea-${TEA_VERSION}-linux-${arch}" -o /usr/local/bin/tea
   chmod 755 /usr/local/bin/tea
   tea --version
+
+  # 下载并安装 Forma（纯 Rust 无头 3D 建模 CLI，面向 AI agent）
+  # 发行包是 x86_64/aarch64 命名的静态 musl 二进制（压缩包约 1.3 MB，解压后约 2.6 MB），
+  # 用 uname -m 架构命名
+  curl "https://github.com/wrong-nebula/forma/releases/download/v${FORMA_VERSION}/forma-linux-${docker_arch}-musl.tar.gz" -o /tmp/forma.tar.gz
+  tar -xzf /tmp/forma.tar.gz -C /usr/local/bin forma
+  chmod 755 /usr/local/bin/forma
+  rm -f /tmp/forma.tar.gz
+  forma --version
 
   # 切换 iptables 为 legacy 模式，兼容性更好
   update-alternatives --set iptables /usr/sbin/iptables-legacy
