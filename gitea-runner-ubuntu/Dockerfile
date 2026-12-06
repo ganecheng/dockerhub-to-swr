@@ -22,6 +22,10 @@ ARG GH_VERSION=2.106.0
 ARG TEA_VERSION=0.16.0
 # 构建参数：Forma 版本号（纯 Rust 无头 3D 建模 CLI，面向 AI agent）
 ARG FORMA_VERSION=0.4.5
+# 构建参数：fonttools 版本号（中文字体子集化工具）
+ARG FONTTOOLS_VERSION=4.69.1
+# 构建参数：Noto Sans SC 源字体版本号（noto-cjk 仓库 tag）
+ARG NOTO_CJK_VERSION=Sans2.004
 # 构建参数：Runner 默认标签的架构后缀（x86_64 构建为空，aarch64 构建为 -aarch64）
 ARG ARCH_SUFFIX
 
@@ -119,6 +123,23 @@ RUN <<EOF
   chmod 755 /usr/local/bin/forma
   rm -f /tmp/forma.tar.gz
   forma --version
+
+  # 安装 fonttools（中文字体子集化脚本依赖）：预装后 job 内的
+  # `pip install fonttools` 直接命中已安装版本，不再联网下载
+  pip3 install --no-cache-dir --quiet "fonttools==${FONTTOOLS_VERSION}"
+  python3 -c 'import fontTools; print("fontTools", fontTools.version)'
+
+  # 预置 Noto Sans SC 源字体：子集化脚本按
+  # tempfile.gettempdir()/godot_snake_web_font/NotoSansSC-Regular.otf 缓存源字体，
+  # 这里装进系统字体目录并硬链接到该缓存路径，job 内不再下载约 8 MB 字体
+  font_dir=/usr/local/share/fonts/opentype/noto
+  install -d "$font_dir" /tmp/godot_snake_web_font
+  command curl -sSfL --connect-timeout 10 --max-time 600 --retry 3 --retry-all-errors \
+    "https://raw.githubusercontent.com/notofonts/noto-cjk/${NOTO_CJK_VERSION}/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf" \
+    -o "$font_dir/NotoSansSC-Regular.otf"
+  ln "$font_dir/NotoSansSC-Regular.otf" /tmp/godot_snake_web_font/NotoSansSC-Regular.otf
+  fc-cache -f > /dev/null
+  fc-list : family | grep -i 'Noto Sans SC' > /dev/null
 
   # 切换 iptables 为 legacy 模式，兼容性更好
   update-alternatives --set iptables /usr/sbin/iptables-legacy

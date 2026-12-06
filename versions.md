@@ -52,6 +52,8 @@
 | GitHub CLI   | `2.106.0` | `2.106.0` (已是最新)     | `2.106.0` (已是最新)     | `2.106.0` (已是最新)     | https://github.com/cli/cli/releases             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | GitHub 命令行工具                                                        |
 | Gitea CLI    | `0.16.0`  | `0.16.0` (已是最新)      | `0.16.0` (已是最新)      | `0.16.0` (已是最新)      | https://gitea.com/gitea/tea/releases            | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | Gitea 命令行工具                                                         |
 | Forma        | `0.4.5`   | `0.4.5` (已是最新)       | `0.4.5` (已是最新)       | `0.4.5` (已是最新)       | https://github.com/wrong-nebula/forma/releases  | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 纯 Rust 无头 3D 建模 CLI（Windows 经 npm 包 forma-3d 的 WASM 实现）             |
+| fonttools    | `4.69.1`  | `4.69.1` (已是最新)      | `4.69.1` (已是最新)      | `4.69.1` (已是最新)      | https://pypi.org/project/fonttools/             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 中文字体子集化工具（Web 构建预装）                                  |
+| Noto Sans SC | `2.004`   | -                        | -                        | -                        | https://github.com/notofonts/noto-cjk/tags      | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | noto-cjk `Sans2.004` 的 SC 子集源字体（OTF，约 8 MB）               |
 
 ---
 
@@ -259,9 +261,9 @@
 - 其余组件与上游最新 GA 一致：pytorch/pytorch `2.15.0`、Node.js `26.14.0`、
   Qwen Code `0.29.3`、ComfyUI `v0.47.0`、audio.cpp `v0.9.7`、Helm `4.3.2`、
   Gitea Runner `6.1.0`、Gitea CLI `0.16.0`、GitHub CLI `2.106.0`、
-  Forma `0.4.5`、kubectl `1.37.3`、cargo-packager `0.11.8`、cargo-xwin `0.24.2`、
-  JMeter `5.6.3`、Godot `4.7.2`、dumbproxy `1.52.3`、ttyd `1.7.7`、
-  Flutter `3.50.1`、Rust `1.100.1`、Maven `3.10.2` 等；
+  Forma `0.4.5`、fonttools `4.69.1`、kubectl `1.37.3`、cargo-packager `0.11.8`、
+  cargo-xwin `0.24.2`、JMeter `5.6.3`、Godot `4.7.2`、dumbproxy `1.52.3`、
+  ttyd `1.7.7`、Flutter `3.50.1`、Rust `1.100.1`、Maven `3.10.2` 等；
   GitHub Actions 均使用主版本浮标签。
 - `torchcodec` `0.17.*` 以通配补丁位锁定，构建时自动取该版本线最新补丁；
   上游已发布 `1.0.0`（cu132 索引亦已提供该版本），跨版本线升级需手动修改

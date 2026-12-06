@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/Gitea Runner/Flutter/7-Zip/Godot/Rust 安装
+# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/Rust 安装
 # 对应 Linux 版的 modules/common.sh
 # VS Build Tools 和 NuGet 已由基础镜像 (windows) 提供，无需在此安装
 
@@ -141,6 +141,43 @@ function install_forma() {
 
   echo ">>> Forma $version installed:"
   "$npm_global_home/forma.cmd" --version
+}
+
+# 安装 fonttools（中文字体子集化脚本依赖）：
+# 预装后 job 内的 `pip install fonttools` 直接命中已安装版本，不再联网下载
+# 参数: $1 - fonttools 版本号（必传，由 setup.sh 从 ENV FONTTOOLS_VERSION 传入）
+function install_fonttools() {
+  local version=${1:?}
+
+  echo ">>> Installing fonttools $version..."
+  python -m pip install --no-cache-dir --disable-pip-version-check "fonttools==${version}"
+  python -c 'import fontTools; print("fontTools", fontTools.version)'
+
+  echo ">>> fonttools $version installed"
+}
+
+# 预置 Noto Sans SC 源字体（字体子集化脚本按 %TEMP%\godot_snake_web_font 缓存源字体）
+# 参数: $1 - noto-cjk 仓库 tag（必传，由 setup.sh 从 ENV NOTO_CJK_VERSION 传入）
+# Git Bash 的 /tmp 即 %TEMP%，native Python 的 tempfile.gettempdir() 指向同一目录
+function install_noto_sans_sc_font() {
+  local version=${1:?}
+  local cache_dir
+  cache_dir="$(cygpath -u "${TEMP:-/tmp}")/godot_snake_web_font"
+
+  echo ">>> Installing Noto Sans SC ($version) to $cache_dir..."
+  mkdir -p "$cache_dir"
+  command curl -sSfL --connect-timeout 10 --max-time 600 --retry 3 --retry-all-errors \
+    "https://raw.githubusercontent.com/notofonts/noto-cjk/${version}/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf" \
+    -o "$cache_dir/NotoSansSC-Regular.otf"
+
+  local file_size
+  file_size=$(wc -c < "$cache_dir/NotoSansSC-Regular.otf")
+  if (( file_size < 1000000 )); then
+    echo "ERROR: NotoSansSC-Regular.otf download failed (size: ${file_size} bytes)" >&2
+    exit 1
+  fi
+
+  echo ">>> Noto Sans SC installed (${file_size} bytes)"
 }
 
 # 安装 Gitea Runner
