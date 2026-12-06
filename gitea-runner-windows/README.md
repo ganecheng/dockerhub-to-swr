@@ -76,9 +76,8 @@ gitea-runner-windows/               ← 基础镜像
 > `forma-3d-mcp`），但 WASM 版不支持本地 `load()` 与 `forma inspect`。
 
 > 基础镜像预装 fonttools（`FONTTOOLS_VERSION`，默认 4.69.1）与 Noto Sans SC 源字体
-> （`NOTO_CJK_VERSION`，默认 `Sans2.004`）：字体落在
-> `%TEMP%\godot_snake_web_font\NotoSansSC-Regular.otf`，与字体子集脚本的缓存路径一致，
-> job 内无需再联网下载源字体。
+> （`NOTO_CJK_VERSION`，默认 `Sans2.004`）：字体安装到
+> `C:\Windows\Fonts\NotoSansSC-Regular.otf` 并注册为系统字体，字体子集脚本会自动发现并复用。
 
 
 ## 本地构建

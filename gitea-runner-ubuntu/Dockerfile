@@ -129,15 +129,13 @@ RUN <<EOF
   pip3 install --no-cache-dir --quiet "fonttools==${FONTTOOLS_VERSION}"
   python3 -c 'import fontTools; print("fontTools", fontTools.version)'
 
-  # 预置 Noto Sans SC 源字体：子集化脚本按
-  # tempfile.gettempdir()/godot_snake_web_font/NotoSansSC-Regular.otf 缓存源字体，
-  # 这里装进系统字体目录并硬链接到该缓存路径，job 内不再下载约 8 MB 字体
+  # 预置 Noto Sans SC 源字体到系统字体目录：字体子集脚本会优先读取该路径，
+  # job 内不再下载约 8 MB 字体
   font_dir=/usr/local/share/fonts/opentype/noto
-  install -d "$font_dir" /tmp/godot_snake_web_font
+  install -d "$font_dir"
   command curl -sSfL --connect-timeout 10 --max-time 600 --retry 3 --retry-all-errors \
     "https://raw.githubusercontent.com/notofonts/noto-cjk/${NOTO_CJK_VERSION}/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf" \
     -o "$font_dir/NotoSansSC-Regular.otf"
-  ln "$font_dir/NotoSansSC-Regular.otf" /tmp/godot_snake_web_font/NotoSansSC-Regular.otf
   fc-cache -f > /dev/null
   fc-list : family | grep -i 'Noto Sans SC' > /dev/null
 

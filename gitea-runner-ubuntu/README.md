@@ -75,10 +75,9 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 > 本地 `load()` 与 `forma inspect`。
 
 > 基础镜像预装 fonttools（`FONTTOOLS_VERSION`，默认 4.69.1）与 Noto Sans SC 源字体
-> （`NOTO_CJK_VERSION`，默认 `Sans2.004`）：字体装在
-> `/usr/local/share/fonts/opentype/noto/`，并硬链接到字体子集脚本的缓存路径
-> `/tmp/godot_snake_web_font/NotoSansSC-Regular.otf`。job 内 `pip install fonttools`
-> 与 `tools/subset_web_font.py` 的源字体下载都会被跳过。
+> （`NOTO_CJK_VERSION`，默认 `Sans2.004`）：字体装在系统字体目录
+> `/usr/local/share/fonts/opentype/noto/`。字体子集脚本会自动发现并复用，
+> job 内无需再下载源字体。
 
 ## 镜像架构
 

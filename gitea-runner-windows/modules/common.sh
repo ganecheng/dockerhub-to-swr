@@ -156,26 +156,30 @@ function install_fonttools() {
   echo ">>> fonttools $version installed"
 }
 
-# 预置 Noto Sans SC 源字体（字体子集化脚本按 %TEMP%\godot_snake_web_font 缓存源字体）
+# 安装 Noto Sans SC 源字体到系统字体目录并注册
 # 参数: $1 - noto-cjk 仓库 tag（必传，由 setup.sh 从 ENV NOTO_CJK_VERSION 传入）
-# Git Bash 的 /tmp 即 %TEMP%，native Python 的 tempfile.gettempdir() 指向同一目录
+# 字体子集脚本按 %WINDIR%\Fonts\NotoSansSC-Regular.otf 查找系统字体
 function install_noto_sans_sc_font() {
   local version=${1:?}
-  local cache_dir
-  cache_dir="$(cygpath -u "${TEMP:-/tmp}")/godot_snake_web_font"
+  local fonts_dir=/c/Windows/Fonts
+  local font_path="$fonts_dir/NotoSansSC-Regular.otf"
 
-  echo ">>> Installing Noto Sans SC ($version) to $cache_dir..."
-  mkdir -p "$cache_dir"
+  echo ">>> Installing Noto Sans SC ($version) to $font_path..."
+  mkdir -p "$fonts_dir"
   command curl -sSfL --connect-timeout 10 --max-time 600 --retry 3 --retry-all-errors \
     "https://raw.githubusercontent.com/notofonts/noto-cjk/${version}/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf" \
-    -o "$cache_dir/NotoSansSC-Regular.otf"
+    -o "$font_path"
 
   local file_size
-  file_size=$(wc -c < "$cache_dir/NotoSansSC-Regular.otf")
+  file_size=$(wc -c < "$font_path")
   if (( file_size < 1000000 )); then
     echo "ERROR: NotoSansSC-Regular.otf download failed (size: ${file_size} bytes)" >&2
     exit 1
   fi
+
+  # 注册到系统字体表，供按字体名查找的 Windows 程序使用
+  reg add 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' \
+    /v 'Noto Sans SC Regular (OpenType)' /t REG_SZ /d NotoSansSC-Regular.otf /f > /dev/null
 
   echo ">>> Noto Sans SC installed (${file_size} bytes)"
 }
