@@ -43,7 +43,11 @@ RUN choco install python3 -y --no-progress; `
 COPY gitea-runner-windows/modules/common.sh gitea-runner-windows/modules/setup.sh C:/tmp/
 
 # Git Bash 执行安装脚本（ENV 变量直接传递给 bash）
-RUN bash /c/tmp/setup.sh; Remove-Item -Recurse -Force C:\tmp -ErrorAction SilentlyContinue
+# 不能写成 "bash ...; Remove-Item ..."：分号会让步骤退出码取最后一条清理命令，
+# 安装脚本失败被静默忽略，最终产出缺组件的镜像
+RUN bash /c/tmp/setup.sh; `
+    if ($LASTEXITCODE -ne 0) { throw ('setup.sh 执行失败，退出码: {0}' -f $LASTEXITCODE) }; `
+    Remove-Item -Recurse -Force C:\tmp -ErrorAction SilentlyContinue
 
 # 默认环境变量，运行时可覆盖
 ENV `

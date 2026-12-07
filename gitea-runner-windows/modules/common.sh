@@ -281,7 +281,8 @@ function install_7zip() {
 
   echo ">>> Installing 7-Zip..."
   choco install 7zip -y --no-progress
-  export PATH="$PATH:$seven_zip_home"
+  # 机器级 PATH 用 Windows 形式，Git Bash 进程内的 PATH 必须是 POSIX 形式，否则 bash 解析不到
+  export PATH="$PATH:$(cygpath -u "$seven_zip_home")"
 
   local seven_zip_exe="$seven_zip_home/7z.exe"
   if [[ ! -x "$seven_zip_exe" ]]; then
@@ -420,7 +421,8 @@ function install_blender() {
   local blender_dir="${blender_home}/${version}"
   local blender_dir_win=${blender_dir//\//\\}
   pwsh -NoProfile -Command "[Environment]::SetEnvironmentVariable('PATH', [Environment]::GetEnvironmentVariable('PATH', 'Machine') + ';${blender_dir_win}', 'Machine')"
-  export PATH="$PATH:${blender_dir}"
+  # 当前 Git Bash 进程的 PATH 必须用 POSIX 形式，Windows 形式的 "C:/..." 条目 bash 无法解析
+  export PATH="$PATH:$(cygpath -u "$blender_dir")"
 
   echo ">>> Blender ${version} installed:"
   blender --version
