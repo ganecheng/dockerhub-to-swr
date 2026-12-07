@@ -93,7 +93,9 @@ gitea-runner-windows/               ← 基础镜像
 > job 内 `cargo build` / `cargo test` / `cargo packager` 步骤请使用 `shell: pwsh`：
 > Git Bash 的 `/usr/bin/link.exe` 会遮蔽 MSVC 的 `link.exe`，导致链接失败。
 > 为规避 Windows 容器层导入（hcsshim ImportLayer 0x3），rustup 的 `cargo.exe`/`rustc.exe`
-> 等代理已替换为 `rustup.exe` 的独立副本，而不是 symlink/hardlink。
+> 等代理已替换为 `rustup.exe` 的独立副本，而不是 symlink/hardlink；构建末尾还会删除
+> WinINet 缓存生成的 `Content.IE5` 联接点，并断言 `C:\opt\cargo`、`C:\opt\rustup`、
+> `%LOCALAPPDATA%\.cargo-packager` 内不再有重解析点（有则构建失败，提示具体路径）。
 
 > 基础镜像内置 Forma（可用 `FORMA_VERSION` 覆盖版本）：纯 Rust 无头 3D 建模引擎，
 > 面向 AI agent 提供 CLI 与 MCP server，job 内用 `forma eval --strict --out

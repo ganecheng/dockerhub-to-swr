@@ -23,7 +23,10 @@ COPY gitea-runner-windows/modules/common.sh gitea-runner-windows/modules/rust.sh
 # 1. 导入 vcvars64 的 MSVC 环境到机器级变量，job 内的 CMake/Ninja 与 cargo 无需再拉
 #    ilammy/msvc-dev-cmd，也不依赖外网；
 # 2. 执行 Rust 安装脚本（rustup / cargo-packager / NSIS 缓存）；
-# 3. 把 cargo bin 追加到机器级 PATH，供 job 直接调用。
+# 3. 把 cargo bin 追加到机器级 PATH，供 job 直接调用；
+# 4. 删除构建期生成的 WinINet 缓存联接点（Content.IE5），并断言 Rust 安装目录内不再残留
+#    重解析点：这类条目曾让 hcsshim ImportLayer 报 0x3（moby/moby#41058），提前失败比
+#    13 分钟后在层提交阶段报错更容易定位。
 RUN $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)'); `
     if (-not $programFilesX86) { throw '未找到 ProgramFiles(x86) 环境变量' }; `
     $vswhere = Join-Path $programFilesX86 'Microsoft Visual Studio\Installer\vswhere.exe'; `
@@ -60,6 +63,11 @@ RUN $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)'
     $env:PATH = $env:PATH + ';C:\opt\cargo\bin'; `
     bash /c/tmp/rust.sh; `
     if ($LASTEXITCODE -ne 0) { throw ('rust.sh 执行失败，退出码: {0}' -f $LASTEXITCODE) }; `
+    $ieCache = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\INetCache'; `
+    Remove-Item -LiteralPath (Join-Path $ieCache 'Content.IE5') -Force -ErrorAction SilentlyContinue; `
+    Remove-Item -LiteralPath (Join-Path $ieCache 'IE') -Recurse -Force -ErrorAction SilentlyContinue; `
+    $badLinks = Get-ChildItem -LiteralPath 'C:\opt\cargo', 'C:\opt\rustup', (Join-Path $env:LOCALAPPDATA '.cargo-packager'), $ieCache -Recurse -Force -Attributes ReparsePoint -ErrorAction SilentlyContinue; `
+    if ($badLinks) { $badLinks | ForEach-Object { Write-Host ('ERROR: 层内残留重解析点: ' + $_.FullName) }; throw '层内残留重解析点，可能导致 hcsshim ImportLayer 0x3' }; `
     $machinePath = [Environment]::GetEnvironmentVariable('PATH', 'Machine'); `
     if ($machinePath -notlike '*C:\opt\cargo\bin*') { [Environment]::SetEnvironmentVariable('PATH', $machinePath + ';C:\opt\cargo\bin', 'Machine') }; `
     Remove-Item -Recurse -Force C:\tmp -ErrorAction SilentlyContinue
