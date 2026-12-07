@@ -238,6 +238,9 @@ function install_blender() {
 # Blender 运行库、源码编译所需的 -dev 头文件（供 Setup.sh 之后从源码编译引擎）。
 # Vulkan 装用户态驱动与 lavapipe 软件渲染，无 GPU 的 CI 容器也能用 -nullrhi 以外的 RHI 离屏渲染。
 # 说明: UE 5.x 的 clang 工具链随 Installed Build / Setup.sh 下发，不依赖系统编译器
+#       音频库用 t64 过渡后的实际包名 libasound2t64：Ubuntu 24.04 起 libasound2 变成
+#       虚拟包，在 26.10 上由 libasound2t64 与 liboss4-salsa-asound2 共同提供，
+#       apt 无法自动选定，必须写实际包名（libatk1.0-0 等只有一个提供者，可自动解析）
 function install_unreal_system_deps() {
   echo ">>> Installing Unreal Engine system dependencies..."
   apt-get update
@@ -246,7 +249,7 @@ function install_unreal_system_deps() {
     libxcomposite1 libxcursor1 libxi6 libxrandr2 libxrender1 libxss1 libxv1 \
     libxxf86vm1 libxfixes3 libxkbcommon0 \
     x11-xkb-utils xauth xfonts-base xkb-data \
-    libasound2 libatk1.0-0 libatk-bridge2.0-0 libcups2 libcairo2 libnss3 libnspr4 \
+    libasound2t64 libatk1.0-0 libatk-bridge2.0-0 libcups2 libcairo2 libnss3 libnspr4 \
     libpango-1.0-0 libpangocairo-1.0-0 \
     libgl1 libegl1 libgles2 libgl1-mesa-dri libvulkan1 vulkan-tools mesa-vulkan-drivers \
     libssl-dev libglib2.0-dev libfontconfig-dev libxi-dev libxxf86vm-dev libxrender-dev \

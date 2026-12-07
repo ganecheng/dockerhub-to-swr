@@ -19,7 +19,8 @@ ENV UE_VERSION=${UE_VERSION} `
     BLENDER_BIN="C:\opt\blender\${BLENDER_VERSION}\blender.exe"
 
 # 7-Zip 的 MSI 不会把安装目录写入 PATH，追加到机器级 PATH 供 job 内的 "7z x" 使用
-RUN [Environment]::SetEnvironmentVariable('PATH', "${env:PATH};C:\Program Files\7-Zip", 'Machine')
+# 双引号须写成 \"：Windows 的进程参数解析会吃掉裸引号，导致 pwsh 收到残缺表达式
+RUN [Environment]::SetEnvironmentVariable('PATH', \"${env:PATH};C:\Program Files\7-Zip\", 'Machine')
 
 # 模块化安装脚本（Git Bash 版）
 COPY gitea-runner-windows/modules/common.sh gitea-runner-windows/modules/unreal.sh C:/tmp/
