@@ -178,7 +178,9 @@ function install_noto_sans_sc_font() {
   fi
 
   # 注册到系统字体表，供按字体名查找的 Windows 程序使用
-  reg add 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' \
+  # Git Bash(MSYS) 会把 /v、/t、/d、/f 当作盘符路径转换（/v → V:/），
+  # 导致 reg.exe 报 Invalid syntax，必须用 MSYS_NO_PATHCONV=1 关掉转换
+  MSYS_NO_PATHCONV=1 reg add 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' \
     /v 'Noto Sans SC Regular (OpenType)' /t REG_SZ /d NotoSansSC-Regular.otf /f > /dev/null
 
   echo ">>> Noto Sans SC installed (${file_size} bytes)"
