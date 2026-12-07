@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 共享安装函数库：架构检测、JDK/GraalVM/Maven/JMeter/Godot/Rust 安装
+# 共享安装函数库：架构检测、JDK/GraalVM/Maven/JMeter/Godot/Blender/Unreal Engine/Rust 安装
 set -exuo pipefail
 
 # 封装 curl：统一超时和重试策略（与基础镜像 Dockerfile 一致）
@@ -189,6 +189,90 @@ function install_godot_export_templates() {
 
   echo ">>> Export templates installed:"
   ls -lh "${templates_root}/${version}.stable"
+}
+
+# 架构检测：Blender 官方 Linux 发行包只有 x86_64
+function detect_blender_arch() {
+  case "$(uname -m)" in
+    x86_64)  echo "linux-x64" ;;
+    *) echo "ERROR: Blender 未发布 $(uname -m) 架构的 Linux 发行包" >&2; exit 1 ;;
+  esac
+}
+
+# 安装 Blender（官方预编译包，供 job 内以 -b 后台模式做资产处理）
+# 参数: $1 - Blender 版本号 (如 4.5.17)
+# 安装路径: ${BLENDER_HOME:-/opt/blender}/{version}，并软链到 /usr/local/bin/blender
+# 说明: 官方包自带 Python 与大部分依赖，但仍动态链接系统的 X11/GL/glib 运行库，
+#       由 install_unreal_system_deps 一并安装；下载后按官方 .sha256 校验完整性
+function install_blender() {
+  local version=${1:?}
+  local blender_arch
+  blender_arch=$(detect_blender_arch)
+  local blender_home=${BLENDER_HOME:-/opt/blender}
+  local release_dir="https://download.blender.org/release/Blender${version%.*}"
+  local archive="blender-${version}-${blender_arch}.tar.xz"
+
+  echo ">>> Installing Blender ${version} (${blender_arch}) to ${blender_home}/${version}..."
+  mkdir -p /tmp/blender-unpack
+  # 发行包约 350 MB，curl 封装里的 --max-time 300 会中途掐断，这里单独放宽到 30 分钟
+  command curl -sSfL --connect-timeout 10 --max-time 1800 --retry 3 --retry-all-errors \
+    "${release_dir}/${archive}" -o "/tmp/blender-unpack/${archive}"
+  curl "${release_dir}/blender-${version}.sha256" -o /tmp/blender-unpack/blender.sha256
+  (cd /tmp/blender-unpack && grep " ${archive}\$" blender.sha256 | sha256sum -c - >/dev/null)
+
+  tar -xJf "/tmp/blender-unpack/${archive}" -C /tmp/blender-unpack
+  rm -rf "${blender_home}/${version}"
+  mkdir -p "${blender_home}"
+  mv "/tmp/blender-unpack/blender-${version}-${blender_arch}" "${blender_home}/${version}"
+  ln -sfn "${blender_home}/${version}/blender" /usr/local/bin/blender
+  rm -rf /tmp/blender-unpack
+
+  echo ">>> Blender ${version} installed:"
+  blender --version
+  # 后台模式冒烟测试：验证 X11/GL 运行库齐全（-b 不需要显示器）
+  blender -b --python-expr "import bpy; print('Blender background OK', bpy.app.version_string)"
+}
+
+# 安装 Unreal Engine 在 Linux 上的系统依赖
+# 包含三部分：运行库（X11/GL/字体/音频/CEF，编辑器与 commandlet 运行所需）、
+# Blender 运行库、源码编译所需的 -dev 头文件（供 Setup.sh 之后从源码编译引擎）。
+# Vulkan 装用户态驱动与 lavapipe 软件渲染，无 GPU 的 CI 容器也能用 -nullrhi 以外的 RHI 离屏渲染。
+# 说明: UE 5.x 的 clang 工具链随 Installed Build / Setup.sh 下发，不依赖系统编译器
+function install_unreal_system_deps() {
+  echo ">>> Installing Unreal Engine system dependencies..."
+  apt-get update
+  apt-get install --no-install-recommends -y \
+    libfontconfig1 libfreetype6 libglu1-mesa libsm6 libice6 \
+    libxcomposite1 libxcursor1 libxi6 libxrandr2 libxrender1 libxss1 libxv1 \
+    libxxf86vm1 libxfixes3 libxkbcommon0 \
+    x11-xkb-utils xauth xfonts-base xkb-data \
+    libasound2 libatk1.0-0 libatk-bridge2.0-0 libcups2 libcairo2 libnss3 libnspr4 \
+    libpango-1.0-0 libpangocairo-1.0-0 \
+    libgl1 libegl1 libgles2 libgl1-mesa-dri libvulkan1 vulkan-tools mesa-vulkan-drivers \
+    libssl-dev libglib2.0-dev libfontconfig-dev libxi-dev libxxf86vm-dev libxrender-dev \
+    libxfixes-dev libxcursor-dev libgl1-mesa-dev libunwind-dev libxrandr-dev \
+    libsqlite3-dev libfreetype6-dev
+
+  ldconfig -p | grep -E 'libGL\.so\.1|libEGL\.so\.1|libvulkan\.so\.1|libglib-2\.0\.so\.0' \
+    || { echo "ERROR: UE 运行库缺失" >&2; exit 1; }
+  rm -rf /var/cache/{apt,debconf} /var/lib/apt/lists/* /tmp/* /var/tmp/*
+}
+
+# 创建运行 Unreal Engine 的非 root 用户（UBT 与引擎在 Linux 上拒绝以 root 运行）
+# 参数: $1 - 用户名（与 ENV UE_USER 一致）
+# 说明: 允许该用户免密 sudo，源码目录下 Setup.sh 会用 sudo apt-get 补装依赖
+function install_unreal_user() {
+  local user=${1:?}
+
+  if id -u "${user}" &>/dev/null; then
+    echo ">>> User ${user} already exists, skipping..."
+    return
+  fi
+  echo ">>> Creating user ${user} for running Unreal Engine tools..."
+  useradd --create-home --shell /bin/bash "${user}"
+  printf '%s ALL=(ALL) NOPASSWD:ALL\n' "${user}" > "/etc/sudoers.d/${user}"
+  chmod 0440 "/etc/sudoers.d/${user}"
+  id "${user}"
 }
 
 # 架构检测：rustup 发行包使用 uname 风格的架构名

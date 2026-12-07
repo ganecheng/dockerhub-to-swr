@@ -14,7 +14,7 @@
 | pytorch/pytorch                | `2.15.0-cuda13.4-cudnn9-runtime` | `2.15.0` (已是最新)              | `2.15.0` (已是最新)              | `2.15.0` (已是最新)              | https://github.com/pytorch/pytorch/releases                                  | `pytorch/Dockerfile`                                                                                                                                                                              | PyTorch 官方运行时基础镜像 (Ubuntu 24.04 + Python 3.12 + torch/CUDA 13.4 预装) |
 | Windows Server Core (ltsc2025) | `ltsc2025`                       | `ltsc2025` (已是最新)            | `ltsc2025` (已是最新)            | `ltsc2025` (已是最新)            | https://hub.docker.com/r/amitie10g/visualstudio2022-workload-vctools/tags    | `windows/Dockerfile` (via `amitie10g/visualstudio2022-workload-vctools`)                                                                                                                          | Windows 构建基础镜像                                                           |
 | 自建 Ubuntu 镜像               | `20261204_150044`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/ubuntu         | `k3s/Dockerfile`, `dumbproxy/Dockerfile`, `mirrorproxy/Dockerfile`, `download_file/Dockerfile`, `gitea-runner-ubuntu/Dockerfile`, `ttyd/Dockerfile`, `audio-cpp/Dockerfile`, `unbound/Dockerfile` | 基于 `ubuntu/Dockerfile` 构建的内部镜像 (x86_64 / aarch64 双架构)              |
-| 自建 Windows 镜像              | `20261204_150058`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/windows        | `gitea-runner-windows/Dockerfile` (`Dockerfile.flutter` / `Dockerfile.godot` / `Dockerfile.rust` 经 `BASE_IMAGE` 继承)                                                                            | 基于 `windows/Dockerfile` 构建的内部镜像                                       |
+| 自建 Windows 镜像              | `20261204_150058`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/windows        | `gitea-runner-windows/Dockerfile` (`Dockerfile.flutter` / `Dockerfile.godot` / `Dockerfile.unreal` / `Dockerfile.rust` 经 `BASE_IMAGE` 继承)                                                                            | 基于 `windows/Dockerfile` 构建的内部镜像                                       |
 | 自建 PyTorch 镜像              | `20261204_150110`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/pytorch        | `comfyui/Dockerfile`                                                                                                                                                                              | 基于 `pytorch/Dockerfile` 构建的内部镜像                                       |
 
 ---
@@ -103,12 +103,15 @@
 
 ---
 
-## 7. 游戏引擎 (Godot)
+## 7. 游戏引擎 (Godot / Unreal Engine) 与 Blender
 
 | 组件                       | 版本              | MAJOR 最新版本         | MINOR 最新版本         | PATCH 最新版本         | 查询地址                                                                                    | 引用文件                                                                                                                                                                                                      | 说明                                                                                              |
 |--------------------------|-----------------|---------------------|---------------------|---------------------|-------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
 | Godot Engine               | `4.7.2`           | `4.7.2` (已是最新)     | `4.7.2` (已是最新)     | `4.7.2` (已是最新)     | https://github.com/godotengine/godot/releases                                               | `gitea-runner-ubuntu/Dockerfile.godot`, `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/Dockerfile.godot`, `gitea-runner-windows/modules/godot.sh`                                              | 游戏引擎 (headless 导入/导出，Ubuntu 与 Windows 双端)                                             |
 | Godot 导出模板             | `4.7.2`           | `4.7.2` (已是最新)     | `4.7.2` (已是最新)     | `4.7.2` (已是最新)     | https://github.com/godotengine/godot/releases                                               | `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/modules/godot.sh`                                                                                                                               | 仅保留 Web 与 Windows 平台 (裁剪后约 683 MiB)                                                     |
+| Unreal Engine              | `5.8`             | `5.8` (已是最新)       | `5.8` (已是最新)       | `5.8` (已是最新)       | https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-windows/Dockerfile.unreal`, `common/unreal-install.sh`                                                   | 构建目标版本（引擎本体受 EULA 限制不预置，job 运行时提供 Installed Build；Epic 文档站已切到 5.9 预览） |
+| Blender                     | `4.5.17`          | `5.3.0`               | `5.3.0`               | `4.5.17` (已是最新)    | https://download.blender.org/release/                                                | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-ubuntu/modules/common.sh`, `gitea-runner-windows/Dockerfile.unreal`, `gitea-runner-windows/modules/common.sh` | LTS 版本，供 unreal 扩展做资产制作（后台模式）；最新非 LTS 版本为 5.3.0                        |
+| UE Linux 运行/编译依赖      | apt 默认最新      | -                     | -                     | -                     | -                                                                                   | `gitea-runner-ubuntu/modules/common.sh` (`install_unreal_system_deps`)                                                                            | X11/GL/Vulkan(lavapipe)/字体/音频/CEF 运行库与源码编译 -dev 头文件                           |
 
 ---
 
@@ -128,7 +131,7 @@
 | CMake                   | latest (VS 内置)      | -                     | -                     | -                     | https://learn.microsoft.com/visualstudio/releases/2022/release-history | `windows/Dockerfile`, `gitea-runner-windows/Dockerfile.rust`   | C/C++ 构建系统                              |
 | Ninja (Chocolatey)      | latest                | -                     | -                     | -                     | https://community.chocolatey.org/packages/ninja                        | `gitea-runner-windows/modules/common.sh`                       | CMAKE_GENERATOR=Ninja 依赖                  |
 | Mozilla CA 证书包       | latest                | -                     | -                     | -                     | https://curl.se/docs/caextract.html                                    | `gitea-runner-windows/modules/common.sh`                       | 供 Dart/Flutter TLS 验证使用 (`cacert.pem`) |
-| 7-Zip (Chocolatey)      | latest                | -                     | -                     | -                     | https://community.chocolatey.org/packages/7zip                         | `gitea-runner-windows/modules/godot.sh` (`common.sh` 提供函数) | Godot 编辑器与导出模板解压依赖              |
+| 7-Zip (Chocolatey)      | latest                | -                     | -                     | -                     | https://community.chocolatey.org/packages/7zip                         | `gitea-runner-windows/modules/godot.sh`, `gitea-runner-windows/modules/unreal.sh` (`common.sh` 提供函数) | Godot / Blender 解压依赖（unreal-install 解压 UE zip 归档亦用 7z）              |
 
 ---
 
@@ -215,8 +218,8 @@
 
 | Workflow                   | 镜像                                                                                                                               | 依赖 (Phase 1) | 定时触发              | 引用文件                          |
 |--------------------------|-------------------------------------------------------------------------------------------------------------------------|--------------|---------------------|---------------------------------|
-| `gitea-runner-ubuntu.yml`  | `gitea-runner-ubuntu` + 8 扩展 (jdk21 / jdk25 / graalvm-jdk21 / graalvm-jdk25 / jmeter / flutter / godot / rust)                   | ubuntu 双架构  | Gitea 触发 周六 03:00 | `gitea-runner-ubuntu/Dockerfile`  |
-| `gitea-runner-windows.yml` | `gitea-runner-windows` + flutter / godot / rust 扩展                                                                               | windows        | Gitea 触发 周六 03:00 | `gitea-runner-windows/Dockerfile` |
+| `gitea-runner-ubuntu.yml`  | `gitea-runner-ubuntu` + 9 扩展 (jdk21 / jdk25 / graalvm-jdk21 / graalvm-jdk25 / jmeter / flutter / godot / unreal / rust)                   | ubuntu 双架构  | Gitea 触发 周六 03:00 | `gitea-runner-ubuntu/Dockerfile`  |
+| `gitea-runner-windows.yml` | `gitea-runner-windows` + flutter / godot / unreal / rust 扩展                                                                               | windows        | Gitea 触发 周六 03:00 | `gitea-runner-windows/Dockerfile` |
 | `k3s.yml`                  | `gsc-hub/k3s:<ts>-x86_64`                                                                                                          | ubuntu         | Gitea 触发 周六 03:00 | `k3s/Dockerfile`                  |
 | `dumbproxy.yml`            | `gsc-hub/dumbproxy:<ts>-x86_64`                                                                                                    | ubuntu         | Gitea 触发 周六 03:00 | `dumbproxy/Dockerfile`            |
 | `mirrorproxy.yml`          | `gsc-hub/mirrorproxy:<ts>-x86_64`                                                                                                  | ubuntu         | Gitea 触发 周六 03:00 | `mirrorproxy/Dockerfile`          |
@@ -226,7 +229,7 @@
 | `comfyui.yml`              | `gsc-hub/comfyui:<ts>-x86_64`                                                                                                      | pytorch        | Gitea 触发 周六 03:00 | `comfyui/Dockerfile`              |
 
 > `gitea-runner-ubuntu.yml` 和 `gitea-runner-windows.yml` 内部已通过 `needs:` 保证 base 先于扩展构建。
-> `ubuntu.yml` 与 `gitea-runner-ubuntu.yml` 构建 x86_64 与 aarch64 双架构镜像，flutter 扩展仅 x86_64。
+> `ubuntu.yml` 与 `gitea-runner-ubuntu.yml` 构建 x86_64 与 aarch64 双架构镜像，flutter 与 unreal 扩展仅 x86_64。
 
 ### 独立工作流（无依赖，随时触发）
 
@@ -288,6 +291,13 @@
 - Godot 版本由构建参数 `GODOT_VERSION` 指定（当前 `4.7.2`），须与工程内的
   `GODOT_VERSION` 及导出模板目录名（`4.7.2.stable`）保持一致；导出模板只保留
   Web 与 Windows 平台以控制镜像体积。Windows 侧的解压依赖 7-Zip。
+- `unreal` 扩展面向 Unreal Engine 5.8：引擎本体受 EULA 与账号授权限制不预置，镜像只提供
+  系统依赖（apt 默认最新）、非 root 用户、Blender 与 `unreal-install` / `unreal-run` 命令，
+  job 运行时从内部制品库下载 Installed Build 或挂载到 `UE_ROOT`；`UE_VERSION`（`5.8`）用于
+  安装后核对 `Engine/Build/Build.version`，`BLENDER_VERSION`（默认 LTS `4.5.17`，最新非 LTS
+  为 `5.3.0`）可覆盖。Epic 文档站已切到 5.9 预览，5.9 正式发布后需同步 `UE_VERSION` 与
+  Windows 侧工具链校验阈值。Ubuntu 侧仅 x86_64；Windows 侧构建时校验 VS 2022 >= 17.14、
+  MSVC >= 14.38、Windows SDK >= 10.0.22621.0。
 - **查询地址** 列为该行版本数据的取数页面；标注 "-" 表示跟随 apt / latest 策略，
   无上游版本可查（可在镜像内用 `apt-cache policy <包名>` 验证实际安装版本）。
 - `audio.cpp` 另有模型变体 tag（如 `v0.9.2-drama3-base-small`）与应用版本同源，

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/Rust 安装
+# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/Blender/Unreal Engine 工具链校验/Rust 安装
 # 对应 Linux 版的 modules/common.sh
 # VS Build Tools 和 NuGet 已由基础镜像 (windows) 提供，无需在此安装
 
@@ -274,8 +274,8 @@ function install_gitea_cli() {
 }
 
 # 安装 7-Zip（job 内的 "7z x" 依赖它；Git Bash 里不带 .exe 也能直接调用）
-# 安装目录 C:\Program Files\7-Zip 由 Dockerfile.godot 追加到机器级 PATH，
-# 这里同时 export 到当前进程，供后续安装步骤（解压 Godot/tpz）直接使用。
+# 安装目录 C:\Program Files\7-Zip 由 Dockerfile.godot / Dockerfile.unreal 追加到机器级 PATH，
+# 这里同时 export 到当前进程，供后续安装步骤（解压 Godot/tpz/Blender zip）直接使用。
 function install_7zip() {
   local seven_zip_home="C:/Program Files/7-Zip"
 
@@ -360,6 +360,109 @@ function install_godot_export_templates() {
 
   echo ">>> Export templates installed:"
   ls -lh "$templates_root/${version}.stable"
+}
+
+# 按点分版本号比较：$1 >= $2 时返回 0（缺省位按 0 计，如 17.14 视为 17.14.0）
+function version_ge() {
+  local IFS=.
+  local -a left=($1) right=($2)
+  local i max=${#left[@]}
+  if (( ${#right[@]} > max )); then
+    max=${#right[@]}
+  fi
+  for ((i = 0; i < max; i++)); do
+    local l=${left[i]:-0} r=${right[i]:-0}
+    if (( l > r )); then
+      return 0
+    fi
+    if (( l < r )); then
+      return 1
+    fi
+  done
+  return 0
+}
+
+# 安装 Blender（官方 zip 包，供 job 内以 -b 后台模式做资产处理）
+# 参数: $1 - Blender 版本号 (如 4.5.17)
+# 安装路径: ${BLENDER_HOME:-C:/opt/blender}\{version}\blender.exe，并把该目录追加到机器级 PATH
+# 说明: Git Bash 自带的 GNU tar 不支持 zip，解压依赖 7-Zip（须先调用 install_7zip）；
+#       下载后按官方 .sha256 校验完整性
+function install_blender() {
+  local version=${1:?}
+  local arch
+  arch=$(uname -m)
+  local blender_arch
+  case "$arch" in
+    x86_64|amd64)  blender_arch="x64" ;;
+    aarch64|arm64) blender_arch="arm64" ;;
+    *) echo "ERROR: Unsupported architecture: $arch" >&2; exit 1 ;;
+  esac
+  local blender_home=${BLENDER_HOME:-C:/opt/blender}
+  blender_home=${blender_home//\\//}
+  local release_dir="https://download.blender.org/release/Blender${version%.*}"
+  local archive="blender-${version}-windows-${blender_arch}.zip"
+  local tmp_dir=C:/tmp/blender-install
+
+  echo ">>> Installing Blender ${version} (windows-${blender_arch}) to ${blender_home}/${version}..."
+  mkdir -p "$tmp_dir"
+  command curl -sSfL --connect-timeout 10 --max-time 1800 --retry 3 --retry-all-errors \
+    "${release_dir}/${archive}" -o "$tmp_dir/${archive}"
+  curl "${release_dir}/blender-${version}.sha256" -o "$tmp_dir/blender.sha256"
+  (cd "$tmp_dir" && grep " ${archive}\$" blender.sha256 | sha256sum -c - >/dev/null)
+
+  7z x -y "$tmp_dir/${archive}" -o"$tmp_dir/unpacked" > /dev/null
+  rm -rf "${blender_home}/${version}"
+  mkdir -p "$blender_home"
+  mv "$tmp_dir/unpacked/blender-${version}-windows-${blender_arch}" "${blender_home}/${version}"
+  rm -rf "$tmp_dir"
+
+  # 与 7-Zip 一样追加到机器级 PATH，pwsh / cmd / Git Bash 步骤都可直接调用 blender
+  local blender_dir="${blender_home}/${version}"
+  local blender_dir_win=${blender_dir//\//\\}
+  pwsh -NoProfile -Command "[Environment]::SetEnvironmentVariable('PATH', [Environment]::GetEnvironmentVariable('PATH', 'Machine') + ';${blender_dir_win}', 'Machine')"
+  export PATH="$PATH:${blender_dir}"
+
+  echo ">>> Blender ${version} installed:"
+  blender --version
+}
+
+# 校验基础镜像的 VS Build Tools 满足 Unreal Engine 5.8 最低要求，不满足则构建失败，
+# 避免 job 内 UBT 编译时才报错。要求来源：Epic 文档「Setting Up Visual Studio Development
+# Environment for C++ Projects」5.8 列：VS 2022 ≥ 17.14、MSVC ≥ 14.38、Windows SDK ≥ 10.0.22621.0。
+# UE 所需的 .NET 与 clang 工具链随引擎（Installed Build / Setup.bat）下发，这里不另行安装
+function verify_unreal_toolchain() {
+  local vswhere="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
+  local vs_version vs_dir
+  vs_version=$("$vswhere" -products '*' -all -property installationVersion | head -n 1 | tr -d '\r')
+  vs_dir=$("$vswhere" -products '*' -all -property installationPath | head -n 1 | tr -d '\r')
+  vs_dir=$(cygpath -u "$vs_dir")
+
+  # VC/Auxiliary/Build/Microsoft.VCToolsVersion.default.txt 记录默认 MSVC 工具集版本（如 14.44.35207）
+  local msvc_version
+  msvc_version=$(tr -d '\r' < "${vs_dir}/VC/Auxiliary/Build/Microsoft.VCToolsVersion.default.txt")
+
+  # Include 下的目录名即已安装的 Windows SDK 版本，取最高者
+  local sdk_version=0 dir
+  for dir in "/c/Program Files (x86)/Windows Kits/10/Include/"*/; do
+    dir=${dir%/}
+    if version_ge "${dir##*/}" "${sdk_version}"; then
+      sdk_version=${dir##*/}
+    fi
+  done
+
+  echo ">>> VS ${vs_version}, MSVC ${msvc_version}, Windows SDK ${sdk_version}"
+  if ! version_ge "${vs_version}" 17.14; then
+    echo "ERROR: UE 5.8 要求 VS 2022 >= 17.14，当前为 ${vs_version}" >&2
+    exit 1
+  fi
+  if ! version_ge "${msvc_version}" 14.38; then
+    echo "ERROR: UE 5.8 要求 MSVC >= 14.38，当前为 ${msvc_version}" >&2
+    exit 1
+  fi
+  if ! version_ge "${sdk_version}" 10.0.22621.0; then
+    echo "ERROR: UE 5.8 要求 Windows SDK >= 10.0.22621.0，当前为 ${sdk_version}" >&2
+    exit 1
+  fi
 }
 
 # 架构检测：rustup 的 Windows 发行包命名

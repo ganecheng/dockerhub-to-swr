@@ -10,7 +10,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 ├── run.sh                          # 容器入口脚本（Docker 启动、Runner 注册、守护进程）
 ├── config.template.yaml            # Runner 配置文件模板（环境变量占位符）
 ├── modules/                        # 模块化安装脚本
-│   ├── common.sh                   # 共享函数库 (curl 封装、架构检测、JDK/Maven/JMeter/Godot/Rust 安装)
+│   ├── common.sh                   # 共享函数库 (curl 封装、架构检测、JDK/Maven/JMeter/Godot/Blender/Unreal Engine/Rust 安装)
 │   ├── settings.xml                # Maven 阿里云镜像配置
 │   ├── jdk21.sh                    # Temurin JDK 21 + Maven 3.10.1
 │   ├── jdk25.sh                    # Temurin JDK 25 + Maven 3.10.1
@@ -18,6 +18,8 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 │   ├── graalvm-jdk25.sh            # Oracle GraalVM JDK 25 + Maven 3.10.1
 │   ├── jmeter.sh                   # Temurin JDK 25 + JMeter 5.6.3
 │   ├── godot.sh                    # Godot 编辑器 + Web/Windows 导出模板
+│   ├── unreal.sh                   # Unreal Engine 系统依赖 + 非 root 用户 ue4 + Blender
+│   ├── unreal-run.sh               # 以非 root 用户运行 UE 工具的包装脚本 (unreal-run)
 │   └── rust.sh                     # Rust 工具链 + cargo-xwin + cargo-packager + AppImage 工具
 ├── Dockerfile.jdk21                # gitea-runner-ubuntu-jdk21
 ├── Dockerfile.jdk25                # gitea-runner-ubuntu-jdk25
@@ -26,6 +28,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 ├── Dockerfile.jmeter               # gitea-runner-ubuntu-jmeter
 ├── Dockerfile.flutter              # gitea-runner-ubuntu-flutter
 ├── Dockerfile.godot                # gitea-runner-ubuntu-godot
+├── Dockerfile.unreal               # gitea-runner-ubuntu-unreal
 └── Dockerfile.rust                # gitea-runner-ubuntu-rust
 ```
 
@@ -41,15 +44,50 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 | `gitea-runner-ubuntu-jmeter`        | `Dockerfile.jmeter`        | + Temurin JDK 25 + JMeter 5.6.3                                                                                                                                                                            | `ubuntu-latest,ubuntu-26.10,ubuntu-jmeter`         | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-jmeter`         |
 | `gitea-runner-ubuntu-flutter`       | `Dockerfile.flutter`       | + Flutter 3.50.2 + Android SDK (compileSdk 37.2, NDK 30, build-tools 37) + OpenJDK 21                                                                                                                      | `ubuntu-latest,ubuntu-26.10,ubuntu-flutter`        | 仅 x86_64                                                                  |
 | `gitea-runner-ubuntu-godot`         | `Dockerfile.godot`         | + Godot 4.7.2 编辑器 + Web/Windows 导出模板                                                                                                                                                                | `ubuntu-latest,ubuntu-26.10,ubuntu-godot`          | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-godot`          |
+| `gitea-runner-ubuntu-unreal`        | `Dockerfile.unreal`        | + Unreal Engine 5.8 系统依赖 + 非 root 用户 ue4 + Blender 4.5.17 LTS + `unreal-install` / `unreal-run`（引擎本体由 job 运行时提供）                                                                        | `ubuntu-latest,ubuntu-26.10,ubuntu-unreal`         | 仅 x86_64                                                                  |
 | `gitea-runner-ubuntu-rust`          | `Dockerfile.rust`          | + Rust 1.100.1 (rustfmt/clippy) + cargo-xwin 0.24.2 (MSVC 交叉编译) + cargo-packager 0.11.8 + GPUI 图形依赖 (X11/Wayland/EGL/fontconfig)                                                                   | `ubuntu-latest,ubuntu-26.10,ubuntu-rust`           | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-rust`           |
 
 > 扩展镜像在基础标签之上追加各自的功能标签，无需重复声明基础标签。
-> Runner 标签为 `GITEA_RUNNER_LABELS_DEFAULT` 的默认值，已按架构分列；flutter 扩展仅提供 x86_64 版本。
+> Runner 标签为 `GITEA_RUNNER_LABELS_DEFAULT` 的默认值，已按架构分列；flutter 与 unreal 扩展仅提供 x86_64 版本。
 > `godot` 扩展预置 Godot 编辑器与导出模板（只保留 Web 与全部 Windows 架构，裁剪后约 683 MiB），
 > 版本可用构建参数 `GODOT_VERSION` 覆盖；镜像内已提供 `godot` 命令，以及 `GODOT_BIN`、
 > `GODOT_EXPORT_TEMPLATES_DIR` 两个环境变量。官方 Linux 编辑器的 `DT_NEEDED` 只依赖 libc，
 > X11/Vulkan/ALSA 等均为 dlopen 加载，故 `--headless` 导入与导出无需图形、音频库；
 > 非 headless 运行需另行安装 `libgl1`、`libx11-6` 等运行库。
+
+> `unreal` 扩展面向 Unreal Engine 5.8 项目的编译构建（UBT / UAT / commandlet）与 Blender
+> 资产制作。引擎本体受 EULA 与账号授权限制（GitHub 源码仓库私有、Epic 官方容器镜像
+> `ghcr.io/epicgames/unreal-engine` 需组织成员凭据、Epic Games Launcher 无 Linux 版）
+> **不预置在镜像中**，job 需提供 Installed Build，两种方式：
+> ① 运行容器时把已解压的引擎挂载到 `UE_ROOT`（默认 `/opt/unreal-engine`），并通过
+> `GITEA_RUNNER_VALID_VOLUME_n` 放行该挂载；② job 内执行 `unreal-install`，从组织内部
+> 制品库下载归档后解压到 `UE_ROOT`。临时 Runner 每个 job 都是新容器，而引擎体积达数十 GB，
+> 推荐方式 ①。`unreal-install` 的环境变量：`UE_INSTALLED_BUILD_URL`（必填，归档须为
+> Installed Build，支持 zip / tar / tar.gz / tgz / tar.xz / tar.zst）、`UE_INSTALLED_BUILD_SHA256`
+> （可选，校验归档）、`UE_INSTALLED_BUILD_TOKEN`（可选，作为 Bearer 头发送给制品库）；
+> 安装后与 `UE_VERSION`（构建参数，默认 `5.8`）核对 `Engine/Build/Build.version`，
+> `UE_ROOT` 已含引擎时直接跳过。镜像预装 UE 在 Linux 上的运行库（X11/GL/字体/音频/CEF）、
+> Vulkan 用户态与 lavapipe 软件渲染（无 GPU 也能离屏渲染），以及从源码编译引擎所需的头文件；
+> 5.8 的 clang 工具链随 Installed Build / `Setup.sh` 下发，不依赖系统编译器。
+> UBT 与引擎在 Linux 上拒绝以 root 运行，镜像内置免密 sudo 用户 `ue4`，用
+> `unreal-run <命令>` 以该用户身份执行（自动把 `$GITHUB_WORKSPACE` 属主改为 `ue4`，
+> 其余环境变量原样保留）。Blender 默认 `4.5.17` LTS（构建参数 `BLENDER_VERSION` 可覆盖），
+> 安装在 `BLENDER_HOME`（`/opt/blender`），`BLENDER_BIN` 指向 `/usr/local/bin/blender`；
+> 官方 Linux 包只有 x86_64，故本扩展仅提供 x86_64 版本。
+>
+> ```yaml
+> runs-on: ubuntu-unreal
+> steps:
+>   - run: unreal-install
+>     env:
+>       UE_INSTALLED_BUILD_URL: ${{ secrets.UE_58_LINUX_URL }}
+>   - run: |
+>       unreal-run "$UE_ROOT/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun \
+>         -project="$GITHUB_WORKSPACE/MyGame.uproject" -noP4 -platform=Linux \
+>         -clientconfig=Shipping -cook -allmaps -build -stage -pak -archive \
+>         -archivedirectory="$GITHUB_WORKSPACE/Build/Linux"
+>   - run: blender -b --python scripts/export_assets.py
+> ```
 
 > `rust` 扩展预装 Rust 1.100.1（rustfmt/clippy）、cargo-xwin 0.24.2 与 cargo-packager 0.11.8，
 > 并补齐 gpui-ce 在 Linux 上的 X11/Wayland/EGL/fontconfig 构建依赖；版本可分别用构建参数
@@ -98,8 +136,9 @@ Runner 默认标签（`GITEA_RUNNER_LABELS_DEFAULT`）随架构变化，避免 G
 扩展镜像在此基础上追加各自的功能标签（如 jdk21 的 `ubuntu-jdk-21`，
 aarch64 镜像对应为 `ubuntu-aarch64-jdk-21`）。
 
-> `flutter` 扩展仅提供 x86_64 版本：Flutter 官方未发布 linux-arm64 的 Dart SDK
-> 与 Android 构建工具链二进制。
+> `flutter` 与 `unreal` 扩展仅提供 x86_64 版本：Flutter 官方未发布 linux-arm64 的 Dart SDK
+> 与 Android 构建工具链二进制；Unreal Engine 不支持 Linux arm64，Blender 也未发布
+> linux-arm64 官方包。
 
 ## 本地构建
 

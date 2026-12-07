@@ -26,13 +26,15 @@ gitea-runner-windows/               ← 基础镜像
 ├── run.sh                         # 容器入口脚本（Git Bash，Runner 注册、守护进程）
 ├── config.template.yaml            # Runner 配置文件模板（环境变量占位符）
 ├── modules/                        # 模块化安装脚本
-│   ├── common.sh                   # 共享函数库 (Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/Rust 安装)
+│   ├── common.sh                   # 共享函数库 (Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/Blender/Unreal Engine 工具链校验/Rust 安装)
 │   ├── setup.sh                    # 基础镜像安装脚本 (Node.js + Qwen Code + Forma + fonttools + Noto Sans SC 字体 + Gitea Runner)
 │   ├── flutter.sh                  # Flutter SDK 安装模块
 │   ├── godot.sh                    # 7-Zip + Godot 编辑器与导出模板安装模块
+│   ├── unreal.sh                   # 7-Zip + Blender + UE 5.8 工具链校验安装模块
 │   └── rust.sh                     # Rust 工具链 + cargo-packager + NSIS 缓存安装模块
 ├── Dockerfile.flutter               # gitea-runner-windows-flutter
 ├── Dockerfile.godot                 # gitea-runner-windows-godot
+├── Dockerfile.unreal                # gitea-runner-windows-unreal
 ├── Dockerfile.rust                  # gitea-runner-windows-rust
 └── README.md
 ```
@@ -44,6 +46,7 @@ gitea-runner-windows/               ← 基础镜像
 | `gitea-runner-windows`         | `Dockerfile`         | windows 全部组件 + Node.js 26.14.0 + Qwen Code + Python 3 (Chocolatey) + fonttools 4.69.1 + Noto Sans SC 字体 + Forma 0.4.5 (WASM) + Gitea Runner 6.2.0 | `windows-latest,windows-2022`                 |
 | `gitea-runner-windows-flutter` | `Dockerfile.flutter` | + Flutter 3.50.2 (仅 Windows 桌面)                                                                                                                      | `windows-latest,windows-2022,windows-flutter` |
 | `gitea-runner-windows-godot`   | `Dockerfile.godot`   | + 7-Zip + Godot 4.7.2 (Windows 桌面 + Web 导出模板)                                                                                                     | `windows-latest,windows-2022,windows-godot`   |
+| `gitea-runner-windows-unreal`  | `Dockerfile.unreal`  | + 7-Zip + Blender 4.5.17 LTS + UE 5.8 工具链校验 + `unreal-install`（引擎本体由 job 运行时提供）                                                        | `windows-latest,windows-2022,windows-unreal`  |
 | `gitea-runner-windows-rust`    | `Dockerfile.rust`    | + Rust 1.100.1 (rustfmt/clippy) + cargo-packager 0.11.8 + NSIS 3.09 缓存 + vcvars64 环境                                                                | `windows-latest,windows-2022,windows-rust`    |
 
 > windows 已包含：Windows Server Core ltsc2025 + VS Build Tools 2022 (MSVC v143, Windows SDK, CMake) + Git for
@@ -55,6 +58,30 @@ gitea-runner-windows/               ← 基础镜像
 > （只保留 Web 与全部 Windows 架构，裁剪后约 683 MiB），版本可用构建参数 `GODOT_VERSION` 覆盖；
 > 镜像内已提供 `godot` 命令（`C:\opt\bin\godot` 包装脚本），以及 `GODOT_BIN`、
 > `GODOT_EXPORT_TEMPLATES_DIR` 两个环境变量。
+
+> `unreal` 扩展面向 Unreal Engine 5.8 项目的编译构建（UBT / `RunUAT.bat`）与 Blender 资产制作：
+> 在基础镜像的 VS Build Tools 之上校验满足 UE 5.8 最低要求（VS 2022 ≥ 17.14、MSVC ≥ 14.38、
+> Windows SDK ≥ 10.0.22621.0，不满足则镜像构建失败），并额外安装 7-Zip（`C:\Program Files\7-Zip`
+> 已加入机器级 PATH）；UE 所需的 .NET 与 clang 工具链随引擎下发，不另行安装。引擎本体受 EULA
+> 与账号授权限制**不预置在镜像中**，job 需提供 Installed Build：运行容器时挂载到 `UE_ROOT`
+> （默认 `C:\opt\unreal-engine`），或在 `shell: bash` 步骤执行 `unreal-install`（与 Ubuntu 版
+> 共用同一份脚本：`UE_INSTALLED_BUILD_URL` 必填，归档须为 Installed Build，支持 zip / tar.gz，
+> `UE_INSTALLED_BUILD_SHA256` 校验、`UE_INSTALLED_BUILD_TOKEN` Bearer 鉴权；安装后与
+> `UE_VERSION`（构建参数，默认 `5.8`）核对 `Engine/Build/Build.version`，`UE_ROOT` 已含引擎时
+> 直接跳过）。Blender 默认 `4.5.17` LTS（构建参数 `BLENDER_VERSION` 可覆盖），安装在
+> `BLENDER_HOME`（`C:\opt\blender\{version}`，已加入机器级 PATH），`BLENDER_BIN` 指向
+> `blender.exe`。
+>
+> ```yaml
+> runs-on: windows-unreal
+> steps:
+>   - shell: bash
+>     run: unreal-install
+>     env:
+>       UE_INSTALLED_BUILD_URL: ${{ secrets.UE_58_WINDOWS_URL }}
+>   - run: '& "$env:UE_ROOT\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun -project="$env:GITHUB_WORKSPACE\MyGame.uproject" -noP4 -platform=Win64 -clientconfig=Shipping -cook -allmaps -build -stage -pak -archive -archivedirectory="$env:GITHUB_WORKSPACE\Build\Windows"'
+>   - run: blender -b --python scripts/export_assets.py
+> ```
 
 > `rust` 扩展预装 Rust 1.100.1（rustfmt/clippy）、CMake + Ninja、cargo-packager 0.11.8 与 NSIS 3.09 缓存，
 > 并把 `vcvars64` 的 MSVC 环境（`PATH`/`INCLUDE`/`LIB` 等）写入机器级变量；版本可分别用

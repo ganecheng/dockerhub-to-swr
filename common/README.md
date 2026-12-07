@@ -1,10 +1,16 @@
 # common
 
-两个 Runner 镜像共用的资源目录，目前只有 `fmt_stream.py`：把 qwen
-`--output-format stream-json` 的日志渲染成带缩进与颜色（思考、回复、工具调用、
-执行结果）的脚本。本目录是唯一维护点，两个镜像各自 COPY 一份进镜像：
-`gitea-runner-ubuntu` 为 `/opt/fmt_stream.py`，`gitea-runner-windows` 为
-`C:\opt\bin\fmt_stream.py`。
+两个 Runner 镜像共用的资源目录，本目录是唯一维护点，两个镜像各自 COPY 一份进镜像：
+
+- `fmt_stream.py`：把 qwen `--output-format stream-json` 的日志渲染成带缩进与颜色（思考、回复、
+  工具调用、执行结果）的脚本。`gitea-runner-ubuntu` 为 `/opt/fmt_stream.py`，
+  `gitea-runner-windows` 为 `C:\opt\bin\fmt_stream.py`。
+- `unreal-install.sh`：安装为 `unreal-install` 命令（Ubuntu 版 `/usr/local/bin/unreal-install`，
+  Windows 版 `C:\opt\bin\unreal-install`，均由 `Dockerfile.unreal` COPY），job 内从组织内部
+  制品库下载 Unreal Engine Installed Build 归档并解压到 `UE_ROOT`，安装后与 `UE_VERSION` 核对
+  `Engine/Build/Build.version`。Linux bash 与 Git Bash 通用：路径统一按正斜杠处理，zip 解压优先
+  `unzip`、缺失时回退镜像内 7-Zip（Windows 镜像），属主切换只在 Linux 生效。`UE_INSTALLED_BUILD_*`
+  环境变量见脚本头部注释，用法示例见两个 Runner README 的 `unreal` 扩展说明。
 
 ## 验证渲染结果
 
