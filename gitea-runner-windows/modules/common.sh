@@ -426,8 +426,30 @@ function install_blender() {
   # 当前 Git Bash 进程的 PATH 必须用 POSIX 形式，Windows 形式的 "C:/..." 条目 bash 无法解析
   export PATH="$PATH:$(cygpath -u "$blender_dir")"
 
+  # blender 及其自带库（usd_ms.dll/avdevice-61.dll）静态导入 opengl32/avicap32 等
+  # 图形/多媒体系统 DLL，Server Core 容器里可能没有；工作流构建时把宿主机（同为
+  # Server 2025 build 26100）的同名 DLL 收集进 .ci-dlls、由 Dockerfile 落到
+  # C:/tmp/blender-dlls，这里并入安装目录（应用目录在 DLL 搜索顺序里优先于 System32）
+  local dll_dir=/c/tmp/blender-dlls
+  if [[ -d ${dll_dir} ]] && compgen -G "${dll_dir}/*.dll" > /dev/null; then
+    cp -f "${dll_dir}"/*.dll "${blender_dir}/"
+    rm -rf "${dll_dir}"
+    echo ">>> 已并入容器缺失的系统 DLL: $(ls "${blender_dir}" | grep -iE '\.dll$' | wc -l) 个 .dll（含 Blender 自带）"
+  fi
+
   echo ">>> Blender ${version} installed:"
+  # Git Bash 把 exe 加载期 STATUS_DLL_NOT_FOUND 静默映射为退出码 127，不打印缺失 DLL 名，
+  # 所以失败时改用 blender_import_check.py 递归核对导入闭包，直接报出缺哪个 DLL
+  set +e
   blender --version
+  local blender_status=$?
+  set -e
+  if (( blender_status != 0 )); then
+    echo "ERROR: blender.exe 加载或运行失败（退出码 ${blender_status}），开始诊断缺失 DLL..." >&2
+    python /c/tmp/blender_import_check.py "${blender_dir}/blender.exe" || true
+    echo "ERROR: 见上方缺失清单；无法定位时也可用 dumpbin /dependents 人工核对" >&2
+    exit 1
+  fi
 }
 
 # 校验基础镜像的 VS Build Tools 满足 Unreal Engine 5.8 最低要求，不满足则构建失败，

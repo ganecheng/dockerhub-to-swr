@@ -39,3 +39,6 @@ root*
 
 .qwen
 __pycache__
+
+# CI 构建时从 runner 宿主机收集的系统 DLL（gitea-runner-windows blender）
+.ci-dlls/

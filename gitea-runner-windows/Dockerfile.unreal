@@ -25,6 +25,14 @@ RUN [Environment]::SetEnvironmentVariable('PATH', \"${env:PATH};C:\Program Files
 # 模块化安装脚本（Git Bash 版）
 COPY gitea-runner-windows/modules/common.sh gitea-runner-windows/modules/unreal.sh C:/tmp/
 
+# blender 导入闭包诊断脚本（blender --version 失败时由 common.sh 调用容器内 python 运行）
+COPY gitea-runner-windows/modules/blender_import_check.py C:/tmp/
+
+# Server Core 容器可能缺失的系统 DLL（blender 及其自带库的静态导入），
+# 由工作流在构建前从宿主机（windows-2025，同为 Server 2025 build 26100）的 System32
+# 收集到 .ci-dlls；本地手动构建时需先创建该目录（可为空，脚本会跳过）
+COPY .ci-dlls C:/tmp/blender-dlls/
+
 # job 内获取引擎的命令（unreal-install，与 Ubuntu 镜像共用同一份脚本，Git Bash 执行）
 COPY common/unreal-install.sh C:/opt/bin/unreal-install
 
