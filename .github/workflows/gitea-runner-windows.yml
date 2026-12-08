@@ -115,25 +115,6 @@ jobs:
         shell: bash
         run: docker login -u "ap-southeast-3@${HUAWEICLOUD_IAM_AK}" -p "${HUAWEICLOUD_IAM_SK}" swr.ap-southeast-3.myhuaweicloud.com
 
-      # Server Core 容器缺 opengl32/avicap32 等系统 DLL，而它们是 blender 及其自带库的
-      # 静态导入，加载期缺失只会静默报 127；runner 宿主机是 windows-2025（Server 2025
-      # build 26100），与镜像基础 ltsc2025 同版本，直接从宿主机 System32 收集最稳妥。
-      # 清单为四个根 DLL 在 26100 上的静态导入闭包里容器缺失的部分，嵌套依赖必须一起收
-      # （opengl32 → glu32、avicap32 → msvfw32）；闭包其余 13 个为 kernel32/user32/
-      # gdi32/ntdll/msvcrt/winmm/shell32 等 Server Core 自带库，不拷贝。
-      # 漏收时会由容器内 blender_import_check.py 报出缺失名，不会静默产出坏镜像
-      - name: 收集 Blender 静态导入所需的系统 DLL
-        if: matrix.extension == 'unreal'
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force .ci-dlls | Out-Null
-          $dlls = 'opengl32.dll', 'glu32.dll', 'avicap32.dll', 'msvfw32.dll', 'comctl32.dll', 'cfgmgr32.dll'
-          foreach ($dll in $dlls) {
-            Copy-Item (Join-Path $env:WINDIR "System32\$dll") .ci-dlls
-          }
-          Get-ChildItem .ci-dlls
-
       - name: 构建并推送扩展镜像
         shell: bash
         run: |

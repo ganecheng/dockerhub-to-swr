@@ -68,8 +68,7 @@ gitea-runner-windows/               ← 基础镜像
 > 共用同一份脚本：`UE_INSTALLED_BUILD_URL` 必填，归档须为 Installed Build，支持 zip / tar.gz，
 > `UE_INSTALLED_BUILD_SHA256` 校验、`UE_INSTALLED_BUILD_TOKEN` Bearer 鉴权；安装后与
 > `UE_VERSION`（构建参数，默认 `5.8`）核对 `Engine/Build/Build.version`，`UE_ROOT` 已含引擎时
-> 直接跳过）。Windows 容器内没有桌面/GPU 环境，Blender 无法以 `-b` 后台模式运行，
-> 因此 Windows 侧不预置 Blender；资产制作请使用 ubuntu 侧的 `unreal` runner。
+> 直接跳过）。
 >
 > ```yaml
 > runs-on: windows-unreal
