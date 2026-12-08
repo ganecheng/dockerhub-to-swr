@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/Blender/Unreal Engine 工具链校验/Rust 安装
+# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/Unreal Engine 工具链校验/Rust 安装
 # 对应 Linux 版的 modules/common.sh
 # VS Build Tools 和 NuGet 已由基础镜像 (windows) 提供，无需在此安装
 
@@ -277,7 +277,7 @@ function install_gitea_cli() {
 
 # 安装 7-Zip（job 内的 "7z x" 依赖它；Git Bash 里不带 .exe 也能直接调用）
 # 安装目录 C:\Program Files\7-Zip 由 Dockerfile.godot / Dockerfile.unreal 追加到机器级 PATH，
-# 这里同时 export 到当前进程，供后续安装步骤（解压 Godot/tpz/Blender zip）直接使用。
+# 这里同时 export 到当前进程，供后续安装步骤（解压 Godot/tpz zip）直接使用。
 function install_7zip() {
   local seven_zip_home="C:/Program Files/7-Zip"
 
@@ -383,73 +383,6 @@ function version_ge() {
     fi
   done
   return 0
-}
-
-# 安装 Blender（官方 zip 包，供 job 内以 -b 后台模式做资产处理）
-# 参数: $1 - Blender 版本号 (如 4.5.17)
-# 安装路径: ${BLENDER_HOME:-C:/opt/blender}\{version}\blender.exe，并把该目录追加到机器级 PATH
-# 说明: Git Bash 自带的 GNU tar 不支持 zip，解压依赖 7-Zip（须先调用 install_7zip）；
-#       下载后按官方 .sha256 校验完整性
-function install_blender() {
-  local version=${1:?}
-  local arch
-  arch=$(uname -m)
-  local blender_arch
-  case "$arch" in
-    x86_64|amd64)  blender_arch="x64" ;;
-    aarch64|arm64) blender_arch="arm64" ;;
-    *) echo "ERROR: Unsupported architecture: $arch" >&2; exit 1 ;;
-  esac
-  local blender_home=${BLENDER_HOME:-C:/opt/blender}
-  blender_home=${blender_home//\\//}
-  local release_dir="https://download.blender.org/release/Blender${version%.*}"
-  local archive="blender-${version}-windows-${blender_arch}.zip"
-  local tmp_dir=C:/tmp/blender-install
-
-  echo ">>> Installing Blender ${version} (windows-${blender_arch}) to ${blender_home}/${version}..."
-  mkdir -p "$tmp_dir"
-  command curl -sSfL --connect-timeout 10 --max-time 1800 --retry 3 --retry-all-errors \
-    "${release_dir}/${archive}" -o "$tmp_dir/${archive}"
-  curl "${release_dir}/blender-${version}.sha256" -o "$tmp_dir/blender.sha256"
-  (cd "$tmp_dir" && grep " ${archive}\$" blender.sha256 | sha256sum -c - >/dev/null)
-
-  7z x -y "$tmp_dir/${archive}" -o"$tmp_dir/unpacked" > /dev/null
-  rm -rf "${blender_home}/${version}"
-  mkdir -p "$blender_home"
-  mv "$tmp_dir/unpacked/blender-${version}-windows-${blender_arch}" "${blender_home}/${version}"
-  rm -rf "$tmp_dir"
-
-  # 与 7-Zip 一样追加到机器级 PATH，pwsh / cmd / Git Bash 步骤都可直接调用 blender
-  local blender_dir="${blender_home}/${version}"
-  local blender_dir_win=${blender_dir//\//\\}
-  pwsh -NoProfile -Command "[Environment]::SetEnvironmentVariable('PATH', [Environment]::GetEnvironmentVariable('PATH', 'Machine') + ';${blender_dir_win}', 'Machine')"
-  # 当前 Git Bash 进程的 PATH 必须用 POSIX 形式，Windows 形式的 "C:/..." 条目 bash 无法解析
-  export PATH="$PATH:$(cygpath -u "$blender_dir")"
-
-  # blender 及其自带库（usd_ms.dll/avdevice-61.dll）静态导入 opengl32/avicap32 等
-  # 图形/多媒体系统 DLL，Server Core 容器里可能没有；工作流构建时把宿主机（同为
-  # Server 2025 build 26100）的同名 DLL 收集进 .ci-dlls、由 Dockerfile 落到
-  # C:/tmp/blender-dlls，这里并入安装目录（应用目录在 DLL 搜索顺序里优先于 System32）
-  local dll_dir=/c/tmp/blender-dlls
-  if [[ -d ${dll_dir} ]] && compgen -G "${dll_dir}/*.dll" > /dev/null; then
-    cp -f "${dll_dir}"/*.dll "${blender_dir}/"
-    rm -rf "${dll_dir}"
-    echo ">>> 已并入容器缺失的系统 DLL: $(ls "${blender_dir}" | grep -iE '\.dll$' | wc -l) 个 .dll（含 Blender 自带）"
-  fi
-
-  echo ">>> Blender ${version} installed:"
-  # Git Bash 把 exe 加载期 STATUS_DLL_NOT_FOUND 静默映射为退出码 127，不打印缺失 DLL 名，
-  # 所以失败时改用 blender_import_check.py 递归核对导入闭包，直接报出缺哪个 DLL
-  set +e
-  blender --version
-  local blender_status=$?
-  set -e
-  if (( blender_status != 0 )); then
-    echo "ERROR: blender.exe 加载或运行失败（退出码 ${blender_status}），开始诊断缺失 DLL..." >&2
-    python /c/tmp/blender_import_check.py "${blender_dir}/blender.exe" || true
-    echo "ERROR: 见上方缺失清单；无法定位时也可用 dumpbin /dependents 人工核对" >&2
-    exit 1
-  fi
 }
 
 # 校验基础镜像的 VS Build Tools 满足 Unreal Engine 5.8 最低要求，不满足则构建失败，

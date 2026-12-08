@@ -1,22 +1,18 @@
 # escape=`
 
-# 基于 gitea-runner-windows 叠加 7-Zip + Blender，并校验 VS Build Tools 满足 UE 5.8 最低要求
+# 基于 gitea-runner-windows 叠加 7-Zip，并校验 VS Build Tools 满足 UE 5.8 最低要求
+# 不安装 Blender：Windows 容器内没有桌面/GPU 环境，Blender 无法以 -b 后台模式运行
 
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 
 # 构建参数：Unreal Engine 主次版本（须与 job 提供的 Installed Build 一致，unreal-install 据此核对 Build.version）
 ARG UE_VERSION=5.8
-# 构建参数：Blender 版本号（资产制作，默认 LTS）
-ARG BLENDER_VERSION=4.5.17
 
 # UE_ROOT 为引擎安装目录：引擎本体受 EULA 与账号授权限制不预置在镜像中，
 # 由 job 内 unreal-install 从内部制品库下载 Installed Build，或运行容器时挂载到该目录
 ENV UE_VERSION=${UE_VERSION} `
-    UE_ROOT="C:\opt\unreal-engine" `
-    BLENDER_VERSION=${BLENDER_VERSION} `
-    BLENDER_HOME="C:\opt\blender" `
-    BLENDER_BIN="C:\opt\blender\${BLENDER_VERSION}\blender.exe"
+    UE_ROOT="C:\opt\unreal-engine"
 
 # 7-Zip 的 MSI 不会把安装目录写入 PATH，追加到机器级 PATH 供 job 内的 "7z x" 使用
 # 双引号须写成 \"：Windows 的进程参数解析会吃掉裸引号，导致 pwsh 收到残缺表达式
