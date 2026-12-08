@@ -2,7 +2,7 @@
 
 > 本文件统计本仓库中所有 Dockerfile、GitHub Actions workflow 和 shell 脚本引用的开源组件版本号。
 >
-> 最后更新：2026-12-08
+> 最后更新：2026-12-09
 
 ---
 
@@ -46,12 +46,12 @@
 |--------------|-----------|----------------------|----------------------|----------------------|-------------------------------------------------|---------------------------------------------------------------------|---------------------------------------------------------------------|
 | Gitea Runner | `6.2.0`   | `6.2.0` (已是最新)   | `6.2.0` (已是最新)   | `6.2.0` (已是最新)   | https://gitea.com/gitea/runner/releases         | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | CI/CD Runner                                                        |
 | Node.js      | `26.14.0` | `26.14.0` (已是最新) | `26.14.0` (已是最新) | `26.14.0` (已是最新) | https://nodejs.org/dist/index.json              | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | JavaScript 运行时                                                   |
-| Qwen Code    | `0.29.5`  | `0.29.5` (已是最新)  | `0.29.5` (已是最新)  | `0.29.5` (已是最新)  | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 终端 AI 编码助手                                                    |
+| Qwen Code    | `0.29.5`  | `0.29.7`             | `0.29.7`             | `0.29.7`             | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 终端 AI 编码助手                                                    |
 | kubectl      | `1.37.3`  | `1.37.3` (已是最新)  | `1.37.3` (已是最新)  | `1.37.3` (已是最新)  | https://dl.k8s.io/release/stable.txt            | `gitea-runner-ubuntu/Dockerfile`                                    | Kubernetes 命令行工具                                               |
-| Helm         | `4.3.2`   | `4.3.2` (已是最新)   | `4.3.2` (已是最新)   | `4.3.2` (已是最新)   | https://github.com/helm/helm/releases           | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                  | Kubernetes 包管理器                                                 |
+| Helm         | `4.3.2`   | `4.3.3`              | `4.3.3`              | `4.3.3`              | https://github.com/helm/helm/releases           | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                  | Kubernetes 包管理器                                                 |
 | GitHub CLI   | `2.106.1` | `2.106.1` (已是最新) | `2.106.1` (已是最新) | `2.106.1` (已是最新) | https://github.com/cli/cli/releases             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | GitHub 命令行工具                                                   |
 | Gitea CLI    | `0.16.0`  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | https://gitea.com/gitea/tea/releases            | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | Gitea 命令行工具                                                    |
-| Forma        | `0.4.5`   | `0.4.5` (已是最新)   | `0.4.5` (已是最新)   | `0.4.5` (已是最新)   | https://github.com/wrong-nebula/forma/releases  | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 纯 Rust 无头 3D 建模 CLI（Windows 经 npm 包 forma-3d 的 WASM 实现） |
+| Forma        | `0.4.5`   | `0.4.6`              | `0.4.6`              | `0.4.6`              | https://github.com/wrong-nebula/forma/releases  | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 纯 Rust 无头 3D 建模 CLI（Windows 经 npm 包 forma-3d 的 WASM 实现） |
 | fonttools    | `4.69.1`  | `4.69.1` (已是最新)  | `4.69.1` (已是最新)  | `4.69.1` (已是最新)  | https://pypi.org/project/fonttools/             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 中文字体子集化工具（Web 构建预装）                                  |
 | Noto Sans SC | `2.004`   | -                    | -                    | -                    | https://github.com/notofonts/noto-cjk/tags      | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | noto-cjk `Sans2.004` 的 SC 子集源字体（OTF，约 8 MB）               |
 
@@ -110,7 +110,7 @@
 | Godot Engine           | `4.7.2`      | `4.7.2` (已是最新) | `4.7.2` (已是最新) | `4.7.2` (已是最新)  | https://github.com/godotengine/godot/releases                                               | `gitea-runner-ubuntu/Dockerfile.godot`, `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/Dockerfile.godot`, `gitea-runner-windows/modules/godot.sh` | 游戏引擎 (headless 导入/导出，Ubuntu 与 Windows 双端)                                                                                              |
 | Godot 导出模板         | `4.7.2`      | `4.7.2` (已是最新) | `4.7.2` (已是最新) | `4.7.2` (已是最新)  | https://github.com/godotengine/godot/releases                                               | `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/modules/godot.sh`                                                                                  | 仅保留 Web 与 Windows 平台 (裁剪后约 683 MiB)                                                                                                      |
 | Unreal Engine          | `5.8`        | `5.8` (已是最新)   | `5.8` (已是最新)   | `5.8` (已是最新)    | https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-windows/Dockerfile.unreal`, `common/unreal-install.sh`                                                    | 构建目标版本（引擎本体受 EULA 限制不预置，job 运行时提供 Installed Build；Epic 文档站已切到 5.9 预览）                                             |
-| Blender                | `4.5.17`     | `5.3.0`            | `5.3.0`            | `4.5.17` (已是最新) | https://download.blender.org/release/                                                       | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-ubuntu/modules/common.sh`                                                                                 | LTS 版本，供 Ubuntu 侧 unreal 扩展做资产制作（后台模式）；Windows 容器无法以 -b 无头模式运行 Blender，故 Windows 侧不预置；最新非 LTS 版本为 5.3.0 |
+| Blender                | `4.5.17`     | `5.3.1`            | `5.3.1`            | `4.5.17` (已是最新) | https://download.blender.org/release/                                                       | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-ubuntu/modules/common.sh`                                                                                 | LTS 版本，供 Ubuntu 侧 unreal 扩展做资产制作（后台模式）；Windows 容器无法以 -b 无头模式运行 Blender，故 Windows 侧不预置；最新非 LTS 版本为 5.3.1 |
 | UE Linux 运行/编译依赖 | apt 默认最新 | -                  | -                  | -                   | -                                                                                           | `gitea-runner-ubuntu/modules/common.sh` (`install_unreal_system_deps`)                                                                                           | X11/GL/Vulkan(lavapipe)/字体/音频/CEF 运行库与源码编译 -dev 头文件                                                                                 |
 
 ---
@@ -260,24 +260,25 @@
   更新的版本线（见 MAJOR 列）。
 - 当前锁定版本落后于所在版本线最新发布的组件：MirrorProxy（`v1.7.2-ext10`
   → 上游 `v1.8.4`，1.7 线为 `v1.7.3`）、Android Command-line Tools
-  （`16111833` 即 23.0 → `17093898` 即 24.0）。
+  （`16111833` 即 23.0 → `17093898` 即 24.0）、Qwen Code（`0.29.5` →
+  `0.29.7`）、Helm（`4.3.2` → `4.3.3`）、Forma（`0.4.5` → `0.4.6`）。
 - 其余组件与上游最新 GA 一致：pytorch/pytorch `2.15.0`、Node.js `26.14.0`、
-  Qwen Code `0.29.5`、ComfyUI `v0.47.0`、audio.cpp `v0.9.7`、Helm `4.3.2`、
-  Gitea Runner `6.2.0`、Gitea CLI `0.16.0`、GitHub CLI `2.106.1`、
-  Forma `0.4.5`、fonttools `4.69.1`、kubectl `1.37.3`、cargo-packager `0.11.8`、
-  cargo-xwin `0.24.2`、JMeter `5.6.3`、Godot `4.7.2`、dumbproxy `1.52.5`、
-  ttyd `1.7.7`、Flutter `3.50.2`、Rust `1.100.1`、Maven `3.10.2` 等；
+  ComfyUI `v0.47.0`、audio.cpp `v0.9.7`、Gitea Runner `6.2.0`、
+  Gitea CLI `0.16.0`、GitHub CLI `2.106.1`、fonttools `4.69.1`、
+  kubectl `1.37.3`、cargo-packager `0.11.8`、cargo-xwin `0.24.2`、
+  JMeter `5.6.3`、Godot `4.7.2`、dumbproxy `1.52.5`、ttyd `1.7.7`、
+  Flutter `3.50.2`、Rust `1.100.1`、Maven `3.10.2` 等；
   GitHub Actions 均使用主版本浮标签。
 - `torchcodec` `0.17.*` 以通配补丁位锁定，构建时自动取该版本线最新补丁；
-  上游已发布 `1.0.0`（cu132 索引亦已提供该版本），跨版本线升级需手动修改
+  上游已发布 `1.0.0`（cu132 / cu134 索引均已提供该版本），跨版本线升级需手动修改
   `install_pytorch.sh` 的版本约束。`torch` / `torchvision` / `torchaudio`
   由 `pytorch/pytorch` 基镜像提供，跟随基镜像 tag 变更。
 - `pytorch/pytorch` 同一 torch 版本另有 `2.15.0-cuda13.2-cudnn9-runtime` 变体，
   当前基础镜像使用 `2.15.0-cuda13.4-cudnn9-runtime`，已预装 torch、torchvision、
   torchaudio（均为 `+cu134` 构建），脚本不再重复安装；`install_pytorch.sh` 只从
-  `cu132` 索引补装 torchcodec（`cu134` 索引未发布该包），因此只有 torchcodec 的
-  CUDA 小版本与 torch 不同，加载不受影响。「版本」列按镜像 tag 记录，版本线比较
-  以 torch 版本为准。
+  `cu132` 索引补装 torchcodec（`cu134` 索引仅发布 `1.0.0`，无 `0.17.*`），因此
+  只有 torchcodec 的 CUDA 小版本与 torch 不同，加载不受影响。「版本」列按镜像
+  tag 记录，版本线比较以 torch 版本为准。
 - torchaudio 2.11 的 `_check_cuda_version()` 只比较 CUDA 主版本，基镜像与
   torchaudio 又同为 cu134；旧版为规避 cu130 / cu132 不匹配而注释该检查的兼容
   处理已移除，改由 `install_pytorch.sh` 开头的导入校验兜住加载问题。
@@ -295,7 +296,7 @@
   系统依赖（apt 默认最新）、非 root 用户、Blender（仅 Ubuntu）与 `unreal-install` /
   `unreal-run` 命令，job 运行时从内部制品库下载 Installed Build 或挂载到 `UE_ROOT`；
   `UE_VERSION`（`5.8`）用于安装后核对 `Engine/Build/Build.version`，Ubuntu 侧
-  `BLENDER_VERSION`（默认 LTS `4.5.17`，最新非 LTS 为 `5.3.0`）可覆盖；Windows 容器内
+  `BLENDER_VERSION`（默认 LTS `4.5.17`，最新非 LTS 为 `5.3.1`）可覆盖；Windows 容器内
   没有桌面/GPU 环境，Blender 无法以 `-b` 后台模式运行，因此 Windows 侧不预置。Epic 文档
   站已切到 5.9 预览，5.9 正式发布后需同步 `UE_VERSION` 与 Windows 侧工具链校验阈值。
   Ubuntu 侧仅 x86_64；Windows 侧构建时校验 VS 2022 >= 17.14、MSVC >= 14.38、
