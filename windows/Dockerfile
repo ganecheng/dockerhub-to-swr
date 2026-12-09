@@ -2,7 +2,7 @@
 
 # Windows Server Core + Git + VS Build Tools，不含 Flutter SDK
 # 供 Flutter Windows 构建镜像继承
-FROM amitie10g/visualstudio2022-workload-vctools:ltsc2025
+FROM ghcr.io/ganecheng/windows-base-image:20261209_211105-x86_64
 
 # 以 ContainerAdministrator 构建和运行
 USER ContainerAdministrator
