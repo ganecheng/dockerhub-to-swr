@@ -1,6 +1,6 @@
 # escape=`
 
-# 基于 gitea-runner-windows 叠加 7-Zip，并校验 VS Build Tools 满足 UE 5.8 最低要求
+# 基于 gitea-runner-windows 叠加 7-Zip 与 .NET Framework 4.8 SDK，并校验 VS Build Tools 满足 UE 5.8 最低要求
 
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}

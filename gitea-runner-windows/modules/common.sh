@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/Unreal Engine 工具链校验/Rust 安装
+# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/.NET Framework 4.8 SDK/Unreal Engine 工具链校验/Rust 安装
 # 对应 Linux 版的 modules/common.sh
 # VS Build Tools 和 NuGet 已由基础镜像 (windows) 提供，无需在此安装
 
@@ -385,10 +385,39 @@ function version_ge() {
   return 0
 }
 
+# 安装 .NET Framework 4.8 SDK（Developer Pack：含 .NET Framework 4.8 SDK 与 targeting pack）
+# UE 5.8 的工具链要求 VS 2022 附带 .NET Framework 4.8 SDK / targeting pack，基础镜像的
+# VS Build Tools 未包含；Developer Pack 的安装器是 GUI 子系统程序，Chocolatey 的 dotnetfx
+# 扩展会正确等待进程并处理 3010（已安装但需重启）等退出码，避免直接调用拿到空退出码误判。
+function install_dotnet48_sdk() {
+  local reference_assembly="/c/Program Files (x86)/Reference Assemblies/Microsoft/Framework/.NETFramework/v4.8/mscorlib.dll"
+
+  echo ">>> Installing .NET Framework 4.8 SDK (Developer Pack)..."
+  choco install netfx-4.8-devpack -y --no-progress
+
+  # targeting pack：按 4.8 目标编译时使用的引用程序集
+  if [[ ! -f "$reference_assembly" ]]; then
+    echo "ERROR: .NET Framework 4.8 targeting pack 安装失败: $reference_assembly 不存在" >&2
+    exit 1
+  fi
+
+  # SDK 工具（sn.exe/gacutil.exe 等）：Developer Pack 装到 Windows SDK 的 NETFX 4.8 Tools 目录
+  local sdk_tools_dir
+  sdk_tools_dir=$(find "/c/Program Files (x86)/Microsoft SDKs/Windows" -maxdepth 5 -type d -name 'NETFX 4.8 Tools' 2>/dev/null | head -n 1 || true)
+  if [[ -z "$sdk_tools_dir" ]]; then
+    echo "ERROR: .NET Framework 4.8 SDK 工具目录 (NETFX 4.8 Tools) 未找到" >&2
+    exit 1
+  fi
+
+  echo ">>> .NET Framework 4.8 SDK installed:"
+  echo "    targeting pack: $reference_assembly"
+  echo "    sdk tools: $sdk_tools_dir"
+}
+
 # 校验基础镜像的 VS Build Tools 满足 Unreal Engine 5.8 最低要求，不满足则构建失败，
 # 避免 job 内 UBT 编译时才报错。要求来源：Epic 文档「Setting Up Visual Studio Development
 # Environment for C++ Projects」5.8 列：VS 2022 ≥ 17.14、MSVC ≥ 14.38、Windows SDK ≥ 10.0.22621.0。
-# UE 所需的 .NET 与 clang 工具链随引擎（Installed Build / Setup.bat）下发，这里不另行安装
+# 新版 .NET SDK 与 clang 工具链随引擎（Installed Build / Setup.bat）下发，这里不另行安装
 function verify_unreal_toolchain() {
   local vswhere="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
   local vs_version vs_dir
