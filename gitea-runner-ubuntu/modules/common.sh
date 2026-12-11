@@ -135,7 +135,7 @@ function detect_godot_arch() {
 }
 
 # 安装 Godot 编辑器（供 job 内的 headless 导入/导出复用，免去每次下载 78 MB）
-# 参数: $1 - Godot 版本号 (如 4.7.2，对应上游 tag 4.7.2-stable)
+# 参数: $1 - Godot 版本号 (如 4.8，对应上游 tag 4.8-stable)
 # 安装路径: ${GODOT_HOME:-/opt/godot}/{version}/godot，并软链到 /usr/local/bin/godot
 # 说明: 官方 Linux 编辑器二进制的 DT_NEEDED 只有 libc/libm/libdl/libpthread/librt，
 #       X11/Wayland/Vulkan/ALSA/PulseAudio 均为 dlopen 加载，故 --headless 导出无需图形/音频库；

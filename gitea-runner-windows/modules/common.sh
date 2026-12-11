@@ -302,7 +302,7 @@ function install_7zip() {
 }
 
 # 安装 Godot 编辑器（Windows 桌面版，供 job 内的 headless 导入/导出复用）
-# 参数: $1 - Godot 版本号 (如 4.7.2，对应上游 tag 4.7.2-stable)
+# 参数: $1 - Godot 版本号 (如 4.8，对应上游 tag 4.8-stable)
 # 安装路径: ${GODOT_HOME:-C:/opt/godot}，并在 ${GITEA_RUNNER_HOME:-C:/opt/bin} 生成 godot 包装脚本
 # 说明: _console.exe 是主程序的包装器，两者必须在同一目录并保持 "_console" 命名对应关系，
 #       因此保留官方文件名，另用包装脚本提供与 Linux 版一致的 godot 命令。
