@@ -5,7 +5,7 @@ FROM ghcr.io/ganecheng/ubuntu:20261204_150044-x86_64
 ARG K3S_VERSION='v1.34.13+k3s1'
 
 # 构建参数：Helm 版本号（k3s 内置的是 helm-controller，不含 helm CLI，需单独安装）
-ARG HELM_VERSION=4.3.2
+ARG HELM_VERSION=4.3.3
 
 # 单个 RUN 层完成所有安装，减少镜像层数和体积
 RUN <<EOF
