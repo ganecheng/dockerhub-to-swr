@@ -9,19 +9,19 @@ ARG GITEA_RUNNER_VERSION=6.2.0
 # 构建参数：Docker 引擎版本号（静态二进制）
 ARG DOCKER_VERSION=28.5.2
 # 构建参数：Node.js 版本号
-ARG NODE_VERSION=26.14.0
+ARG NODE_VERSION=26.15.0
 # 构建参数：Qwen Code 版本号
-ARG QWEN_CODE_VERSION=0.29.5
+ARG QWEN_CODE_VERSION=0.29.9
 # 构建参数：kubectl 版本号
-ARG KUBECTL_VERSION=1.37.3
+ARG KUBECTL_VERSION=1.37.4
 # 构建参数：Helm 版本号
-ARG HELM_VERSION=4.3.2
+ARG HELM_VERSION=4.3.3
 # 构建参数：GitHub CLI (gh) 版本号
 ARG GH_VERSION=2.106.1
 # 构建参数：Gitea CLI (tea) 版本号
 ARG TEA_VERSION=0.16.0
 # 构建参数：Forma 版本号（纯 Rust 无头 3D 建模 CLI，面向 AI agent）
-ARG FORMA_VERSION=0.4.5
+ARG FORMA_VERSION=0.4.6
 # 构建参数：fonttools 版本号（中文字体子集化工具）
 ARG FONTTOOLS_VERSION=4.69.1
 # 构建参数：Noto Sans SC 源字体版本号（noto-cjk 仓库 tag）
