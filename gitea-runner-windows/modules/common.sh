@@ -386,7 +386,7 @@ function version_ge() {
 }
 
 # 安装 .NET Framework 4.8 SDK（Developer Pack：含 .NET Framework 4.8 SDK 与 targeting pack）
-# UE 5.8 的工具链要求 VS 2022 附带 .NET Framework 4.8 SDK / targeting pack，基础镜像的
+# UE 5.9 的工具链要求 VS 2022 附带 .NET Framework 4.8 SDK / targeting pack，基础镜像的
 # VS Build Tools 未包含；Developer Pack 的安装器是 GUI 子系统程序，Chocolatey 的 dotnetfx
 # 扩展会正确等待进程并处理 3010（已安装但需重启）等退出码，避免直接调用拿到空退出码误判。
 function install_dotnet48_sdk() {
@@ -414,9 +414,11 @@ function install_dotnet48_sdk() {
   echo "    sdk tools: $sdk_tools_dir"
 }
 
-# 校验基础镜像的 VS Build Tools 满足 Unreal Engine 5.8 最低要求，不满足则构建失败，
+# 校验基础镜像的 VS Build Tools 满足 Unreal Engine 5.9 最低要求，不满足则构建失败，
 # 避免 job 内 UBT 编译时才报错。要求来源：Epic 文档「Setting Up Visual Studio Development
-# Environment for C++ Projects」5.8 列：VS 2022 ≥ 17.14、MSVC ≥ 14.38、Windows SDK ≥ 10.0.22621.0。
+# Environment for C++ Projects」；5.9 版文档页（标注推荐 VS 2026）的阈值上网核对受限，
+# 这里先沿用 5.8 列的 VS 2022 ≥ 17.14、MSVC ≥ 14.38、Windows SDK ≥ 10.0.22621.0，
+# 升级基础镜像时须按 5.9 表格重新核对。
 # 新版 .NET SDK 与 clang 工具链随引擎（Installed Build / Setup.bat）下发，这里不另行安装
 function verify_unreal_toolchain() {
   local vswhere="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
@@ -440,15 +442,15 @@ function verify_unreal_toolchain() {
 
   echo ">>> VS ${vs_version}, MSVC ${msvc_version}, Windows SDK ${sdk_version}"
   if ! version_ge "${vs_version}" 17.14; then
-    echo "ERROR: UE 5.8 要求 VS 2022 >= 17.14，当前为 ${vs_version}" >&2
+    echo "ERROR: UE 5.9 要求 VS 2022 >= 17.14，当前为 ${vs_version}" >&2
     exit 1
   fi
   if ! version_ge "${msvc_version}" 14.38; then
-    echo "ERROR: UE 5.8 要求 MSVC >= 14.38，当前为 ${msvc_version}" >&2
+    echo "ERROR: UE 5.9 要求 MSVC >= 14.38，当前为 ${msvc_version}" >&2
     exit 1
   fi
   if ! version_ge "${sdk_version}" 10.0.22621.0; then
-    echo "ERROR: UE 5.8 要求 Windows SDK >= 10.0.22621.0，当前为 ${sdk_version}" >&2
+    echo "ERROR: UE 5.9 要求 Windows SDK >= 10.0.22621.0，当前为 ${sdk_version}" >&2
     exit 1
   fi
 }

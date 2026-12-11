@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 7-Zip + .NET Framework 4.8 SDK + Unreal Engine 5.8 工具链校验 安装模块 (Git Bash 版)
+# 7-Zip + .NET Framework 4.8 SDK + Unreal Engine 5.9 工具链校验 安装模块 (Git Bash 版)
 set -exuo pipefail
 source "$(dirname "$0")/common.sh"
 

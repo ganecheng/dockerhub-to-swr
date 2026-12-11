@@ -200,7 +200,7 @@ function detect_blender_arch() {
 }
 
 # 安装 Blender（官方预编译包，供 job 内以 -b 后台模式做资产处理）
-# 参数: $1 - Blender 版本号 (如 4.5.17)
+# 参数: $1 - Blender 版本号 (如 5.3.1)
 # 安装路径: ${BLENDER_HOME:-/opt/blender}/{version}，并软链到 /usr/local/bin/blender
 # 说明: 官方包自带 Python 与大部分依赖，但仍动态链接系统的 X11/GL/glib 运行库，
 #       由 install_unreal_system_deps 一并安装；下载后按官方 .sha256 校验完整性

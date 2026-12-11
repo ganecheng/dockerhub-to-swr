@@ -8,7 +8,7 @@
 #   UE_INSTALLED_BUILD_SHA256   可选，归档 SHA-256，提供时校验
 #   UE_INSTALLED_BUILD_TOKEN    可选，作为 Authorization: Bearer 头发送给制品库
 #   UE_ROOT                     安装目录，默认取镜像 ENV；已含 Build.version 时视为已安装直接返回
-#   UE_VERSION                  期望的引擎主次版本（如 5.8），安装后与 Build.version 核对
+#   UE_VERSION                  期望的引擎主次版本（如 5.9），安装后与 Build.version 核对
 #   UE_USER                     可选，Linux 下以 root 安装时把安装目录属主改为该用户
 set -euo pipefail
 

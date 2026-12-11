@@ -5,9 +5,9 @@ FROM ${BASE_IMAGE}
 ARG ARCH_SUFFIX
 
 # 构建参数：Unreal Engine 主次版本（须与 job 提供的 Installed Build 一致，unreal-install 据此核对 Build.version）
-ARG UE_VERSION=5.8
-# 构建参数：Blender 版本号（资产制作，默认 LTS）
-ARG BLENDER_VERSION=4.5.17
+ARG UE_VERSION=5.9
+# 构建参数：Blender 版本号（资产制作，默认最新稳定版）
+ARG BLENDER_VERSION=5.3.1
 
 # UE_ROOT 为引擎安装目录：引擎本体受 EULA 与账号授权限制不预置在镜像中，
 # 由 job 内 unreal-install 从内部制品库下载 Installed Build，或运行容器时 bind mount 到该目录

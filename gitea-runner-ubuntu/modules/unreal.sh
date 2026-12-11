@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Unreal Engine 5.8 构建环境（系统依赖 + 非 root 用户）+ Blender 资产制作工具安装模块
+# Unreal Engine 5.9 构建环境（系统依赖 + 非 root 用户）+ Blender 资产制作工具安装模块
 set -exuo pipefail
 source "$(dirname "$0")/common.sh"
 

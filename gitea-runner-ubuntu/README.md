@@ -44,7 +44,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 | `gitea-runner-ubuntu-jmeter`        | `Dockerfile.jmeter`        | + Temurin JDK 25 + JMeter 5.6.3                                                                                                                                                                            | `ubuntu-latest,ubuntu-26.10,ubuntu-jmeter`         | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-jmeter`         |
 | `gitea-runner-ubuntu-flutter`       | `Dockerfile.flutter`       | + Flutter 3.50.2 + Android SDK (compileSdk 37.2, NDK 30, build-tools 37) + OpenJDK 21                                                                                                                      | `ubuntu-latest,ubuntu-26.10,ubuntu-flutter`        | 仅 x86_64                                                                  |
 | `gitea-runner-ubuntu-godot`         | `Dockerfile.godot`         | + Godot 4.8 编辑器 + Web/Windows 导出模板                                                                                                                                                                | `ubuntu-latest,ubuntu-26.10,ubuntu-godot`          | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-godot`          |
-| `gitea-runner-ubuntu-unreal`        | `Dockerfile.unreal`        | + Unreal Engine 5.8 系统依赖 + 非 root 用户 ue4 + Blender 4.5.17 LTS + `unreal-install` / `unreal-run`（引擎本体由 job 运行时提供）                                                                        | `ubuntu-latest,ubuntu-26.10,ubuntu-unreal`         | 仅 x86_64                                                                  |
+| `gitea-runner-ubuntu-unreal`        | `Dockerfile.unreal`        | + Unreal Engine 5.9 系统依赖 + 非 root 用户 ue4 + Blender 5.3.1 + `unreal-install` / `unreal-run`（引擎本体由 job 运行时提供）                                                                        | `ubuntu-latest,ubuntu-26.10,ubuntu-unreal`         | 仅 x86_64                                                                  |
 | `gitea-runner-ubuntu-rust`          | `Dockerfile.rust`          | + Rust 1.100.1 (rustfmt/clippy) + cargo-xwin 0.24.2 (MSVC 交叉编译) + cargo-packager 0.11.8 + GPUI 图形依赖 (X11/Wayland/EGL/fontconfig)                                                                   | `ubuntu-latest,ubuntu-26.10,ubuntu-rust`           | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-rust`           |
 
 > 扩展镜像在基础标签之上追加各自的功能标签，无需重复声明基础标签。
@@ -55,7 +55,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 > X11/Vulkan/ALSA 等均为 dlopen 加载，故 `--headless` 导入与导出无需图形、音频库；
 > 非 headless 运行需另行安装 `libgl1`、`libx11-6` 等运行库。
 
-> `unreal` 扩展面向 Unreal Engine 5.8 项目的编译构建（UBT / UAT / commandlet）与 Blender
+> `unreal` 扩展面向 Unreal Engine 5.9 项目的编译构建（UBT / UAT / commandlet）与 Blender
 > 资产制作。引擎本体受 EULA 与账号授权限制（GitHub 源码仓库私有、Epic 官方容器镜像
 > `ghcr.io/epicgames/unreal-engine` 需组织成员凭据、Epic Games Launcher 无 Linux 版）
 > **不预置在镜像中**，job 需提供 Installed Build，两种方式：
@@ -65,13 +65,13 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 > 推荐方式 ①。`unreal-install` 的环境变量：`UE_INSTALLED_BUILD_URL`（必填，归档须为
 > Installed Build，支持 zip / tar / tar.gz / tgz / tar.xz / tar.zst）、`UE_INSTALLED_BUILD_SHA256`
 > （可选，校验归档）、`UE_INSTALLED_BUILD_TOKEN`（可选，作为 Bearer 头发送给制品库）；
-> 安装后与 `UE_VERSION`（构建参数，默认 `5.8`）核对 `Engine/Build/Build.version`，
+> 安装后与 `UE_VERSION`（构建参数，默认 `5.9`）核对 `Engine/Build/Build.version`，
 > `UE_ROOT` 已含引擎时直接跳过。镜像预装 UE 在 Linux 上的运行库（X11/GL/字体/音频/CEF）、
 > Vulkan 用户态与 lavapipe 软件渲染（无 GPU 也能离屏渲染），以及从源码编译引擎所需的头文件；
-> 5.8 的 clang 工具链随 Installed Build / `Setup.sh` 下发，不依赖系统编译器。
+> 5.9 的 clang 工具链随 Installed Build / `Setup.sh` 下发，不依赖系统编译器。
 > UBT 与引擎在 Linux 上拒绝以 root 运行，镜像内置免密 sudo 用户 `ue4`，用
 > `unreal-run <命令>` 以该用户身份执行（自动把 `$GITHUB_WORKSPACE` 属主改为 `ue4`，
-> 其余环境变量原样保留）。Blender 默认 `4.5.17` LTS（构建参数 `BLENDER_VERSION` 可覆盖），
+> 其余环境变量原样保留）。Blender 默认 `5.3.1`（构建参数 `BLENDER_VERSION` 可覆盖），
 > 安装在 `BLENDER_HOME`（`/opt/blender`），`BLENDER_BIN` 指向 `/usr/local/bin/blender`；
 > 官方 Linux 包只有 x86_64，故本扩展仅提供 x86_64 版本。
 >
@@ -80,7 +80,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 > steps:
 >   - run: unreal-install
 >     env:
->       UE_INSTALLED_BUILD_URL: ${{ secrets.UE_58_LINUX_URL }}
+>       UE_INSTALLED_BUILD_URL: ${{ secrets.UE_59_LINUX_URL }}
 >   - run: |
 >       unreal-run "$UE_ROOT/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun \
 >         -project="$GITHUB_WORKSPACE/MyGame.uproject" -noP4 -platform=Linux \

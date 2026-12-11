@@ -30,7 +30,7 @@ gitea-runner-windows/               ← 基础镜像
 │   ├── setup.sh                    # 基础镜像安装脚本 (Node.js + Qwen Code + Forma + fonttools + Noto Sans SC 字体 + Gitea Runner)
 │   ├── flutter.sh                  # Flutter SDK 安装模块
 │   ├── godot.sh                    # 7-Zip + Godot 编辑器与导出模板安装模块
-│   ├── unreal.sh                   # 7-Zip + .NET Framework 4.8 SDK + UE 5.8 工具链校验安装模块
+│   ├── unreal.sh                   # 7-Zip + .NET Framework 4.8 SDK + UE 5.9 工具链校验安装模块
 │   └── rust.sh                     # Rust 工具链 + cargo-packager + NSIS 缓存安装模块
 ├── Dockerfile.flutter               # gitea-runner-windows-flutter
 ├── Dockerfile.godot                 # gitea-runner-windows-godot
@@ -46,7 +46,7 @@ gitea-runner-windows/               ← 基础镜像
 | `gitea-runner-windows`         | `Dockerfile`         | windows 全部组件 + Node.js 26.15.0 + Qwen Code + Python 3 (Chocolatey) + fonttools 4.69.1 + Noto Sans SC 字体 + Forma 0.4.6 (WASM) + Gitea Runner 6.2.0 | `windows-latest,windows-2022`                 |
 | `gitea-runner-windows-flutter` | `Dockerfile.flutter` | + Flutter 3.50.2 (仅 Windows 桌面)                                                                                                                      | `windows-latest,windows-2022,windows-flutter` |
 | `gitea-runner-windows-godot`   | `Dockerfile.godot`   | + 7-Zip + Godot 4.8 (Windows 桌面 + Web 导出模板)                                                                                                     | `windows-latest,windows-2022,windows-godot`   |
-| `gitea-runner-windows-unreal`  | `Dockerfile.unreal`  | + 7-Zip + .NET Framework 4.8 SDK + UE 5.8 工具链校验 + `unreal-install`（引擎本体由 job 运行时提供）                                                    | `windows-latest,windows-2022,windows-unreal`  |
+| `gitea-runner-windows-unreal`  | `Dockerfile.unreal`  | + 7-Zip + .NET Framework 4.8 SDK + UE 5.9 工具链校验 + `unreal-install`（引擎本体由 job 运行时提供）                                                    | `windows-latest,windows-2022,windows-unreal`  |
 | `gitea-runner-windows-rust`    | `Dockerfile.rust`    | + Rust 1.100.1 (rustfmt/clippy) + cargo-packager 0.11.8 + NSIS 3.09 缓存 + vcvars64 环境                                                                | `windows-latest,windows-2022,windows-rust`    |
 
 > windows 已包含：Windows Server Core ltsc2025 + VS Build Tools 2022 (MSVC v143, Windows SDK, CMake) + Git for
@@ -59,8 +59,8 @@ gitea-runner-windows/               ← 基础镜像
 > 镜像内已提供 `godot` 命令（`C:\opt\bin\godot` 包装脚本），以及 `GODOT_BIN`、
 > `GODOT_EXPORT_TEMPLATES_DIR` 两个环境变量。
 
-> `unreal` 扩展面向 Unreal Engine 5.8 项目的编译构建（UBT / `RunUAT.bat`）：
-> 在基础镜像的 VS Build Tools 之上校验满足 UE 5.8 最低要求（VS 2022 ≥ 17.14、MSVC ≥ 14.38、
+> `unreal` 扩展面向 Unreal Engine 5.9 项目的编译构建（UBT / `RunUAT.bat`）：
+> 在基础镜像的 VS Build Tools 之上校验满足 UE 5.9 最低要求（VS 2022 ≥ 17.14、MSVC ≥ 14.38、
 > Windows SDK ≥ 10.0.22621.0，不满足则镜像构建失败），并额外安装 7-Zip（`C:\Program Files\7-Zip`
 > 已加入机器级 PATH）与 .NET Framework 4.8 SDK（Developer Pack，含 4.8 targeting pack，
 > 经 Chocolatey `netfx-4.8-devpack` 安装并校验落地目录）；新版 .NET SDK 与 clang 工具链
@@ -69,7 +69,7 @@ gitea-runner-windows/               ← 基础镜像
 > （默认 `C:\opt\unreal-engine`），或在 `shell: bash` 步骤执行 `unreal-install`（与 Ubuntu 版
 > 共用同一份脚本：`UE_INSTALLED_BUILD_URL` 必填，归档须为 Installed Build，支持 zip / tar.gz，
 > `UE_INSTALLED_BUILD_SHA256` 校验、`UE_INSTALLED_BUILD_TOKEN` Bearer 鉴权；安装后与
-> `UE_VERSION`（构建参数，默认 `5.8`）核对 `Engine/Build/Build.version`，`UE_ROOT` 已含引擎时
+> `UE_VERSION`（构建参数，默认 `5.9`）核对 `Engine/Build/Build.version`，`UE_ROOT` 已含引擎时
 > 直接跳过）。
 >
 > ```yaml
@@ -78,7 +78,7 @@ gitea-runner-windows/               ← 基础镜像
 >   - shell: bash
 >     run: unreal-install
 >     env:
->       UE_INSTALLED_BUILD_URL: ${{ secrets.UE_58_WINDOWS_URL }}
+>       UE_INSTALLED_BUILD_URL: ${{ secrets.UE_59_WINDOWS_URL }}
 >   - run: '& "$env:UE_ROOT\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun -project="$env:GITHUB_WORKSPACE\MyGame.uproject" -noP4 -platform=Win64 -clientconfig=Shipping -cook -allmaps -build -stage -pak -archive -archivedirectory="$env:GITHUB_WORKSPACE\Build\Windows"'
 > ```
 
