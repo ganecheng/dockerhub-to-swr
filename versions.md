@@ -32,7 +32,7 @@
 | yq               | apt 默认最新    | -                   | -                          | -                          | -                                                       | `ubuntu/Dockerfile`                                                                                                    | YAML 处理工具                                                   |
 | Linux 编译工具链 | apt 默认最新    | -                   | -                          | -                          | -                                                       | `gitea-runner-ubuntu/Dockerfile`                                                                                       | build-essential/clang/cmake/ninja-build/pkg-config/libgtk-3-dev |
 | dumbproxy        | `1.52.5`        | `1.52.5` (已是最新) | `1.52.5` (已是最新)        | `1.52.5` (已是最新)        | https://github.com/SenseUnit/dumbproxy/releases         | `dumbproxy/Dockerfile`                                                                                                 | 轻量 HTTP 代理                                                  |
-| MirrorProxy      | `1.7.2-ext10`   | `1.8.4`             | `1.7.3`                    | `1.7.3`                    | https://github.com/inbjo/MirrorProxy/releases           | `mirrorproxy/Dockerfile`                                                                                               | 自部署镜像代理平台 (自建修复版，基于上游 1.7.2)                 |
+| MirrorProxy      | `1.7.2-ext11`   | `1.8.4`             | `1.7.3`                    | `1.7.3`                    | https://github.com/inbjo/MirrorProxy/releases           | `mirrorproxy/Dockerfile`                                                                                               | 自部署镜像代理平台 (自建修复版，基于上游 1.7.2)                 |
 | ttyd             | `1.7.7`         | `1.7.7` (已是最新)  | `1.7.7` (已是最新)         | `1.7.7` (已是最新)         | https://github.com/tsl0922/ttyd/releases                | `ttyd/Dockerfile`                                                                                                      | Web 终端共享工具                                                |
 | audio.cpp        | `v0.9.7`        | `v0.9.8`            | `v0.9.8`                   | `v0.9.8`                   | https://github.com/0xShug0/audio.cpp/releases           | `audio-cpp/Dockerfile`                                                                                                 | 语音 AI 推理服务 (Vulkan 预编译二进制)                          |
 | unbound          | apt 默认最新    | -                   | -                          | -                          | -                                                       | `unbound/Dockerfile`                                                                                                   | 验证性递归缓存 DNS 解析器                                       |
@@ -259,7 +259,7 @@
   版本号不会自动跟进。Docker CE、k3s、Android SDK Platform 36/35、
   build-tools 36/35、NDK 28、CMake 的当前版本已是所在版本线最新，但上游已有
   更新的版本线（见 MAJOR 列）。
-- 当前锁定版本落后于所在版本线最新发布的组件：MirrorProxy（`v1.7.2-ext10`
+- 当前锁定版本落后于所在版本线最新发布的组件：MirrorProxy（`v1.7.2-ext11`
   → 上游 `v1.8.4`，1.7 线为 `v1.7.3`）、Android Command-line Tools
   （`16111833` 即 23.0 → `17093898` 即 24.0）、audio.cpp（`v0.9.7` →
   `v0.9.8`）。
@@ -313,7 +313,7 @@
   不计入版本线比较；「版本」列按 Dockerfile 中锁定的应用版本记录。上游已发布
   `v0.9.8`，当前锁定 `v0.9.7`，升级需手动修改 `APP_VERSION`。
 - `MirrorProxy` 上游仓库为 `inbjo/MirrorProxy`，自建修复版标签
-  `v1.7.2-ext10`（基于上游 `v1.7.2`）用于修正上游原版问题；版本线比较仍按
+  `v1.7.2-ext11`（基于上游 `v1.7.2`）用于修正上游原版问题；版本线比较仍按
   上游 `1.7.2` 计。上游 `1.7` 线最新为 `1.7.3`，并已发布 `1.8.4`
   （MAJOR 列），自建修复版尚未跟进。
 - Rust 扩展镜像的 Rust 工具链已更新到 `1.100.1`（上游 stable 最新，
