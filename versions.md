@@ -2,7 +2,7 @@
 
 > 本文件统计本仓库中所有 Dockerfile、GitHub Actions workflow 和 shell 脚本引用的开源组件版本号。
 >
-> 最后更新：2026-12-11
+> 最后更新：2026-12-14
 
 ---
 
@@ -13,9 +13,9 @@
 | Ubuntu (stonking)              | `stonking-20261117.1`            | `stonking-20261117.1` (已是最新) | `stonking-20261117.1` (已是最新) | `stonking-20261117.1` (已是最新) | https://github.com/docker-library/official-images/blob/master/library/ubuntu     | `ubuntu/Dockerfile`                                                                                                                                                                               | Ubuntu 26.10 基础镜像                                                          |
 | pytorch/pytorch                | `2.15.0-cuda13.4-cudnn9-runtime` | `2.15.0` (已是最新)              | `2.15.0` (已是最新)              | `2.15.0` (已是最新)              | https://github.com/pytorch/pytorch/releases                                      | `pytorch/Dockerfile`                                                                                                                                                                              | PyTorch 官方运行时基础镜像 (Ubuntu 24.04 + Python 3.12 + torch/CUDA 13.4 预装) |
 | 自建 windows-base-image        | `20261209_211105`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/windows-base-image | `windows/Dockerfile`                                                                                                                                                                              | Windows Server Core + VS Build Tools 构建基础镜像（独立仓库）                  |
-| 自建 Ubuntu 镜像               | `20261204_150044`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/ubuntu             | `k3s/Dockerfile`, `dumbproxy/Dockerfile`, `mirrorproxy/Dockerfile`, `download_file/Dockerfile`, `gitea-runner-ubuntu/Dockerfile`, `ttyd/Dockerfile`, `audio-cpp/Dockerfile`, `unbound/Dockerfile` | 基于 `ubuntu/Dockerfile` 构建的内部镜像 (x86_64 / aarch64 双架构)              |
-| 自建 Windows 镜像              | `20261209_222408`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/windows            | `gitea-runner-windows/Dockerfile` (`Dockerfile.flutter` / `Dockerfile.godot` / `Dockerfile.unreal` / `Dockerfile.rust` 经 `BASE_IMAGE` 继承)                                                      | 基于 `windows/Dockerfile` 构建的内部镜像                                       |
-| 自建 PyTorch 镜像              | `20261204_150110`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/pytorch            | `comfyui/Dockerfile`                                                                                                                                                                              | 基于 `pytorch/Dockerfile` 构建的内部镜像                                       |
+| 自建 Ubuntu 镜像               | `20261211_150105`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/ubuntu             | `k3s/Dockerfile`, `dumbproxy/Dockerfile`, `mirrorproxy/Dockerfile`, `download_file/Dockerfile`, `gitea-runner-ubuntu/Dockerfile`, `ttyd/Dockerfile`, `audio-cpp/Dockerfile`, `unbound/Dockerfile` | 基于 `ubuntu/Dockerfile` 构建的内部镜像 (x86_64 / aarch64 双架构)              |
+| 自建 Windows 镜像              | `20261211_150119`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/windows            | `gitea-runner-windows/Dockerfile` (`Dockerfile.flutter` / `Dockerfile.godot` / `Dockerfile.unreal` / `Dockerfile.rust` 经 `BASE_IMAGE` 继承)                                                      | 基于 `windows/Dockerfile` 构建的内部镜像                                       |
+| 自建 PyTorch 镜像              | `20261211_150132`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/pytorch            | `comfyui/Dockerfile`                                                                                                                                                                              | 基于 `pytorch/Dockerfile` 构建的内部镜像                                       |
 
 ---
 
@@ -23,7 +23,7 @@
 
 | 组件             | 版本            | MAJOR 最新版本      | MINOR 最新版本             | PATCH 最新版本             | 查询地址                                                | 引用文件                                                                                                               | 说明                                                            |
 |------------------|-----------------|---------------------|----------------------------|----------------------------|---------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
-| Docker CE        | `28.5.2`        | `29.10.1`           | `28.5.2` (已是最新)        | `28.5.2` (已是最新)        | https://download.docker.com/linux/static/stable/x86_64/ | `gitea-runner-ubuntu/Dockerfile` (静态二进制), 各 workflow (`docker/setup-docker-action@v5` with `version: 'v28.5.2'`) | 容器引擎 (28.x 已被 29.x 取代)                                  |
+| Docker CE        | `28.5.2`        | `29.10.2`           | `28.5.2` (已是最新)        | `28.5.2` (已是最新)        | https://download.docker.com/linux/static/stable/x86_64/ | `gitea-runner-ubuntu/Dockerfile` (静态二进制), 各 workflow (`docker/setup-docker-action@v5` with `version: 'v28.5.2'`) | 容器引擎 (28.x 已被 29.x 取代)                                  |
 | Docker CE (apt)  | apt 默认最新    | -                   | -                          | -                          | https://download.docker.com/linux/ubuntu/               | `k3s/Dockerfile`                                                                                                       | 通过 Docker 官方 APT 源安装                                     |
 | containerd.io    | apt 默认最新    | -                   | -                          | -                          | https://download.docker.com/linux/ubuntu/               | `k3s/Dockerfile`                                                                                                       | Docker CE 运行依赖                                              |
 | k3s              | `v1.34.13+k3s1` | `v1.37.3+k3s1`      | `v1.34.13+k3s1` (已是最新) | `v1.34.13+k3s1` (已是最新) | https://update.k3s.io/v1-release/channels               | `k3s/Dockerfile`                                                                                                       | 轻量级 Kubernetes 发行版                                        |
@@ -46,10 +46,10 @@
 |--------------|-----------|----------------------|----------------------|----------------------|-------------------------------------------------|---------------------------------------------------------------------|---------------------------------------------------------------------|
 | Gitea Runner | `6.2.0`   | `6.2.0` (已是最新)   | `6.2.0` (已是最新)   | `6.2.0` (已是最新)   | https://gitea.com/gitea/runner/releases         | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | CI/CD Runner                                                        |
 | Node.js      | `26.15.0` | `26.15.0` (已是最新) | `26.15.0` (已是最新) | `26.15.0` (已是最新) | https://nodejs.org/dist/index.json              | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | JavaScript 运行时                                                   |
-| Qwen Code    | `0.29.9`  | `0.29.9` (已是最新)  | `0.29.9` (已是最新)  | `0.29.9` (已是最新)  | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 终端 AI 编码助手                                                    |
+| Qwen Code    | `0.29.9`  | `0.30.0`             | `0.29.10` (已是最新) | `0.29.10` (已是最新) | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 终端 AI 编码助手                                                    |
 | kubectl      | `1.37.4`  | `1.37.4` (已是最新)  | `1.37.4` (已是最新)  | `1.37.4` (已是最新)  | https://dl.k8s.io/release/stable.txt            | `gitea-runner-ubuntu/Dockerfile`                                    | Kubernetes 命令行工具                                               |
 | Helm         | `4.3.3`   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | https://github.com/helm/helm/releases           | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                  | Kubernetes 包管理器                                                 |
-| GitHub CLI   | `2.106.1` | `2.106.1` (已是最新) | `2.106.1` (已是最新) | `2.106.1` (已是最新) | https://github.com/cli/cli/releases             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | GitHub 命令行工具                                                   |
+| GitHub CLI   | `2.106.1` | `2.107.0`            | `2.106.1` (已是最新) | `2.106.1` (已是最新) | https://github.com/cli/cli/releases             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | GitHub 命令行工具                                                   |
 | Gitea CLI    | `0.16.0`  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | https://gitea.com/gitea/tea/releases            | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | Gitea 命令行工具                                                    |
 | Forma        | `0.4.6`   | `0.4.6` (已是最新)   | `0.4.6` (已是最新)   | `0.4.6` (已是最新)   | https://github.com/wrong-nebula/forma/releases  | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 纯 Rust 无头 3D 建模 CLI（Windows 经 npm 包 forma-3d 的 WASM 实现） |
 | fonttools    | `4.69.1`  | `4.69.1` (已是最新)  | `4.69.1` (已是最新)  | `4.69.1` (已是最新)  | https://pypi.org/project/fonttools/             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 中文字体子集化工具（Web 构建预装）                                  |
@@ -63,7 +63,7 @@
 |----------------------------|-----------------------------------|------------------------------|------------------------------|------------------------------|------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
 | Rust                       | `1.100.1`                         | `1.100.1` (已是最新)         | `1.100.1` (已是最新)         | `1.100.1` (已是最新)         | https://static.rust-lang.org/dist/                                                 | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-windows/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-windows/modules/rust.sh`         | Rust 工具链                                                                  |
 | cargo-packager             | `0.11.8`                          | `0.11.8` (已是最新)          | `0.11.8` (已是最新)          | `0.11.8` (已是最新)          | https://crates.io/crates/cargo-packager                                            | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-windows/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-windows/modules/rust.sh`         | Windows/Linux 打包工具                                                       |
-| cargo-xwin                 | `0.24.2`                          | `0.24.2` (已是最新)          | `0.24.2` (已是最新)          | `0.24.2` (已是最新)          | https://crates.io/crates/cargo-xwin                                                | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-ubuntu/modules/common.sh`                                                | MSVC 目标交叉编译工具（构建 Windows .exe，CRT/SDK 预取，lld/7z 由 apt 提供） |
+| cargo-xwin                 | `0.24.2`                          | `0.25.0`                     | `0.24.2` (已是最新)          | `0.24.2` (已是最新)          | https://crates.io/crates/cargo-xwin                                                | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-ubuntu/modules/common.sh`                                                | MSVC 目标交叉编译工具（构建 Windows .exe，CRT/SDK 预取，lld/7z 由 apt 提供） |
 | NSIS                       | `3.9`                             | -                            | -                            | -                            | https://crates.io/crates/cargo-packager                                            | `gitea-runner-windows/modules/common.sh`                                                                                                                             | Windows 安装包制作工具（被动跟随 cargo-packager 钉定版本，禁止单独升级）     |
 | ApplicationID 插件         | `nsis-plugins-v0`                 | -                            | -                            | -                            | https://github.com/tauri-apps/binary-releases/releases/tag/nsis-plugins-v0         | `gitea-runner-windows/modules/common.sh`                                                                                                                             | NSIS 应用 ID 插件                                                            |
 | nsis_tauri_utils           | `0.2.1`                           | -                            | -                            | -                            | https://crates.io/crates/cargo-packager                                            | `gitea-runner-windows/modules/common.sh`                                                                                                                             | NSIS Tauri 工具插件（被动跟随 cargo-packager 钉定版本，禁止单独升级）        |
@@ -73,14 +73,14 @@
 
 ## 5. Java 开发环境
 
-| 组件                 | 版本      | MAJOR 最新版本     | MINOR 最新版本     | PATCH 最新版本     | 查询地址                                       | 引用文件                                                                                                                   | 说明                   |
-|----------------------|-----------|--------------------|--------------------|--------------------|------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|------------------------|
-| OpenJDK 21 (Temurin) | latest GA | -                  | -                  | -                  | https://api.adoptium.net/v3/info/release_names | `gitea-runner-ubuntu/modules/jdk21.sh`, `gitea-runner-ubuntu/modules/flutter.sh`, `gitea-runner-ubuntu/Dockerfile.flutter` | Eclipse Temurin JDK 21 |
-| OpenJDK 25 (Temurin) | latest GA | -                  | -                  | -                  | https://api.adoptium.net/v3/info/release_names | `gitea-runner-ubuntu/modules/jdk25.sh`, `gitea-runner-ubuntu/modules/jmeter.sh`                                            | Eclipse Temurin JDK 25 |
-| GraalVM JDK 21       | latest    | -                  | -                  | -                  | https://www.graalvm.org/downloads/             | `gitea-runner-ubuntu/modules/graalvm-jdk21.sh`                                                                             | Oracle GraalVM JDK 21  |
-| GraalVM JDK 25       | latest    | -                  | -                  | -                  | https://www.graalvm.org/downloads/             | `gitea-runner-ubuntu/modules/graalvm-jdk25.sh`                                                                             | Oracle GraalVM JDK 25  |
-| Apache Maven         | `3.10.3`  | `3.10.3` (已是最新)| `3.10.3` (已是最新)| `3.10.3` (已是最新)| https://github.com/apache/maven/releases       | `gitea-runner-ubuntu/modules/graalvm-jdk21.sh`, `graalvm-jdk25.sh`, `jdk21.sh`, `jdk25.sh` (`common.sh` 提供函数)          | 项目构建工具           |
-| Apache JMeter        | `5.6.3`   | `5.6.3` (已是最新) | `5.6.3` (已是最新) | `5.6.3` (已是最新) | https://github.com/apache/jmeter/releases      | `gitea-runner-ubuntu/modules/jmeter.sh` (`common.sh` 提供函数)                                                             | 性能测试工具           |
+| 组件                 | 版本      | MAJOR 最新版本      | MINOR 最新版本      | PATCH 最新版本      | 查询地址                                       | 引用文件                                                                                                                   | 说明                   |
+|----------------------|-----------|---------------------|---------------------|---------------------|------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|------------------------|
+| OpenJDK 21 (Temurin) | latest GA | -                   | -                   | -                   | https://api.adoptium.net/v3/info/release_names | `gitea-runner-ubuntu/modules/jdk21.sh`, `gitea-runner-ubuntu/modules/flutter.sh`, `gitea-runner-ubuntu/Dockerfile.flutter` | Eclipse Temurin JDK 21 |
+| OpenJDK 25 (Temurin) | latest GA | -                   | -                   | -                   | https://api.adoptium.net/v3/info/release_names | `gitea-runner-ubuntu/modules/jdk25.sh`, `gitea-runner-ubuntu/modules/jmeter.sh`                                            | Eclipse Temurin JDK 25 |
+| GraalVM JDK 21       | latest    | -                   | -                   | -                   | https://www.graalvm.org/downloads/             | `gitea-runner-ubuntu/modules/graalvm-jdk21.sh`                                                                             | Oracle GraalVM JDK 21  |
+| GraalVM JDK 25       | latest    | -                   | -                   | -                   | https://www.graalvm.org/downloads/             | `gitea-runner-ubuntu/modules/graalvm-jdk25.sh`                                                                             | Oracle GraalVM JDK 25  |
+| Apache Maven         | `3.10.3`  | `3.10.3` (已是最新) | `3.10.3` (已是最新) | `3.10.3` (已是最新) | https://github.com/apache/maven/releases       | `gitea-runner-ubuntu/modules/graalvm-jdk21.sh`, `graalvm-jdk25.sh`, `jdk21.sh`, `jdk25.sh` (`common.sh` 提供函数)          | 项目构建工具           |
+| Apache JMeter        | `5.6.3`   | `5.6.3` (已是最新)  | `5.6.3` (已是最新)  | `5.6.3` (已是最新)  | https://github.com/apache/jmeter/releases      | `gitea-runner-ubuntu/modules/jmeter.sh` (`common.sh` 提供函数)                                                             | 性能测试工具           |
 
 ---
 
@@ -88,7 +88,7 @@
 
 | 组件                       | 版本                   | MAJOR 最新版本             | MINOR 最新版本             | PATCH 最新版本             | 查询地址                                                                          | 引用文件                                                                                                                       | 说明                                            |
 |----------------------------|------------------------|----------------------------|----------------------------|----------------------------|-----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
-| Flutter SDK                | `3.50.2`               | `3.50.2` (已是最新)        | `3.50.2` (已是最新)        | `3.50.2` (已是最新)        | https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json | `gitea-runner-ubuntu/Dockerfile.flutter`, `gitea-runner-windows/Dockerfile.flutter`, `gitea-runner-windows/modules/flutter.sh` | Flutter 跨平台框架                              |
+| Flutter SDK                | `3.50.2`               | `3.50.3` (已是最新)        | `3.50.3` (已是最新)        | `3.50.3` (已是最新)        | https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json | `gitea-runner-ubuntu/Dockerfile.flutter`, `gitea-runner-windows/Dockerfile.flutter`, `gitea-runner-windows/modules/flutter.sh` | Flutter 跨平台框架                              |
 | Android Command-line Tools | `16111833`             | `17093898`                 | `17093898`                 | `17093898`                 | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | Android SDK 命令行工具 (cmdline-tools 23.0)     |
 | Android Platform Tools     | latest                 | -                          | -                          | -                          | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | ADB 等平台工具                                  |
 | Android SDK Platform 37    | API 37.0 / 37.1 / 37.2 | API 37.2 (已是最新)        | API 37.2 (已是最新)        | API 37.2 (已是最新)        | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | Android 37 编译平台 (37.0 / 37.1 / 37.2 各一份) |
@@ -110,7 +110,7 @@
 | Godot Engine           | `4.8`        | `4.8` (已是最新)   | `4.8` (已是最新)   | `4.8` (已是最新)    | https://github.com/godotengine/godot/releases                                               | `gitea-runner-ubuntu/Dockerfile.godot`, `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/Dockerfile.godot`, `gitea-runner-windows/modules/godot.sh` | 游戏引擎 (headless 导入/导出，Ubuntu 与 Windows 双端)                                                                                              |
 | Godot 导出模板         | `4.8`        | `4.8` (已是最新)   | `4.8` (已是最新)   | `4.8` (已是最新)    | https://github.com/godotengine/godot/releases                                               | `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/modules/godot.sh`                                                                                  | 仅保留 Web 与 Windows 平台 (裁剪后约 683 MiB)                                                                                                      |
 | Unreal Engine          | `5.9`        | `5.9` (已是最新)   | `5.9` (已是最新)   | `5.9` (已是最新)    | https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-windows/Dockerfile.unreal`, `common/unreal-install.sh`                                                    | 构建目标版本（引擎本体受 EULA 限制不预置，job 运行时提供 Installed Build；Epic 已发布 5.9 Release Notes）                                          |
-| Blender                | `5.3.1`      | `5.3.1` (已是最新) | `5.3.1` (已是最新) | `5.3.1` (已是最新)  | https://download.blender.org/release/                                                       | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-ubuntu/modules/common.sh`                                                                                 | 最新稳定版，供 Ubuntu 侧 unreal 扩展做资产制作（后台模式）；Windows 容器无法以 -b 无头模式运行 Blender，故 Windows 侧不预置；4.5 为 LTS 版本线 |
+| Blender                | `5.3.1`      | `5.3.1` (已是最新) | `5.3.1` (已是最新) | `5.3.1` (已是最新)  | https://download.blender.org/release/                                                       | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-ubuntu/modules/common.sh`                                                                                 | 最新稳定版，供 Ubuntu 侧 unreal 扩展做资产制作（后台模式）；Windows 容器无法以 -b 无头模式运行 Blender，故 Windows 侧不预置；4.5 为 LTS 版本线     |
 | UE Linux 运行/编译依赖 | apt 默认最新 | -                  | -                  | -                   | -                                                                                           | `gitea-runner-ubuntu/modules/common.sh` (`install_unreal_system_deps`)                                                                                           | X11/GL/Vulkan(lavapipe)/字体/音频/CEF 运行库与源码编译 -dev 头文件                                                                                 |
 
 ---
@@ -199,7 +199,7 @@
 ## 13. 镜像构建依赖与触发顺序 (Phase)
 
 > 下游 Dockerfile 通过 timestamp tag 硬编码引用上游镜像
-> （如 `20261204_150044`）。
+> （如 `20261211_150105`）。
 > Phase 1 构建成功后会自动创建 PR 更新下游 Dockerfile 的 FROM tag（分支 `auto/update-*-base`）。
 > 两个 Phase 的 GitHub `schedule` 已移除（定时队列拥堵导致触发不准时），
 > 改由 gsc-config 仓库的 Gitea 工作流
@@ -262,14 +262,15 @@
 - 当前锁定版本落后于所在版本线最新发布的组件：MirrorProxy（`v1.7.2-ext11`
   → 上游 `v1.8.4`，1.7 线为 `v1.7.3`）、Android Command-line Tools
   （`16111833` 即 23.0 → `17093898` 即 24.0）、audio.cpp（`v0.9.7` →
-  `v0.9.8`）。
+  `v0.9.8`）、GitHub CLI（`2.106.1` → `2.107.0`）、Qwen Code（`0.29.9` →
+  同线 `0.29.10`，新线 `0.30.0`）、cargo-xwin（`0.24.2` → `0.25.0`）、
+  Flutter（`3.50.2` → `3.50.3`）。
 - 其余组件与上游最新 GA 一致：pytorch/pytorch `2.15.0`、Gitea Runner `6.2.0`、
-  Gitea CLI `0.16.0`、GitHub CLI `2.106.1`、Node.js `26.15.0`、
-  Qwen Code `0.29.9`、kubectl `1.37.4`、Helm `4.3.3`、Forma `0.4.6`、
-  Apache Maven `3.10.3`、fonttools `4.69.1`、cargo-packager `0.11.8`、
-  cargo-xwin `0.24.2`、JMeter `5.6.3`、dumbproxy `1.52.5`、ttyd `1.7.7`、
-  Flutter `3.50.2`、Rust `1.100.1`、Godot `4.8`、Unreal Engine `5.9`、
-  Blender `5.3.1`、ComfyUI `v0.48.0` 等；GitHub Actions 均使用主版本浮标签。
+  Gitea CLI `0.16.0`、Node.js `26.15.0`、kubectl `1.37.4`、Helm `4.3.3`、
+  Forma `0.4.6`、Apache Maven `3.10.3`、fonttools `4.69.1`、
+  cargo-packager `0.11.8`、JMeter `5.6.3`、dumbproxy `1.52.5`、ttyd `1.7.7`、
+  Rust `1.100.1`、Godot `4.8`、Unreal Engine `5.9`、Blender `5.3.1`、
+  ComfyUI `v0.48.0` 等；GitHub Actions 均使用主版本浮标签。
 - `torchcodec` `0.17.*` 以通配补丁位锁定，构建时自动取该版本线最新补丁；
   上游已发布 `1.0.0`（cu132 / cu134 索引均已提供该版本），跨版本线升级需手动修改
   `install_pytorch.sh` 的版本约束。`torch` / `torchvision` / `torchaudio`
@@ -325,8 +326,8 @@
   会触发「mis-hashed files」回源重下，无法直连 GitHub 的 runner 因
   超时报 os error 10060 失败。Linux 侧 AppImage 工具使用上游
   `continuous` / `apprun-old` 滚动产物，无固定版本号。
-- 自建基础镜像的引用 tag 已同步为 `20261204_150044`（ubuntu）、
-  `20261204_150110`（pytorch）与 `20261209_222408`（windows），与各下游
+- 自建基础镜像的引用 tag 已同步为 `20261211_150105`（ubuntu）、
+  `20261211_150132`（pytorch）与 `20261211_150119`（windows），与各下游
   Dockerfile 的 `FROM` 保持一致；下次 Phase 1 构建后由自动 PR 更新。
 - Windows 基础镜像已拆分为独立仓库 `ganecheng/windows-base-image`
   （`20261209_211105`，提供 Windows Server Core ltsc2025 + VS Build Tools 2022 +
