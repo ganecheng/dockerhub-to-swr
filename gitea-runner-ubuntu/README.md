@@ -77,7 +77,10 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 > 打包，镜像预装 Emscripten SDK `6.0.10`（版本由引擎 Wasm SDK 的 `MainVersion` 钉定，可用构建参数
 > `EMSCRIPTEN_VERSION` 覆盖），安装在 `WASM_EMSDK_ROOT`（默认 `/opt/emsdk`），并设置 `EMSDK`、
 > 将 `/opt/emsdk` 与 `/opt/emsdk/upstream/emscripten` 加入 PATH；emsdk 目录归属 `ue4`，
-> 供 `unreal-run` 下的 `emcc` 写入内嵌 cache。
+> 供 `unreal-run` 下的 `emcc` 写入内嵌 cache。构建时已用与 UE 5.9 Wasm Shipping 相同的链接参数
+> （wasm64 + pthread + wasmfs + emmalloc）预热 `wasm64-emscripten` 的 sysroot 系统库缓存。
+> 镜像同时设置 `UE-LocalDataCachePath=/cache/UnrealDDC`：运行时把宿主机持久化目录挂载到 `/cache`
+> （并保证 `ue4` 可写）即可跨临时容器复用 DDC（含 Zen 本地缓存）；未挂载时仅落在容器可写层。
 >
 > ```yaml
 > runs-on: ubuntu-unreal

@@ -12,13 +12,17 @@ ARG EMSCRIPTEN_VERSION=6.0.10
 
 # UE_ROOT 为引擎安装目录：引擎本体受 EULA 与账号授权限制不预置在镜像中，
 # 由 job 内 unreal-install 从内部制品库下载 Installed Build，或运行容器时挂载到该目录
-# WASM_EMSDK_ROOT/EMSDK 指向预置的 emsdk，供 job 内的 Web 打包脚本与 UE 工具链定位 emscripten
+# WASM_EMSDK_ROOT/EMSDK 指向预置的 emsdk（构建时已预热 wasm64 sysroot 系统库缓存），
+# 供 job 内的 Web 打包脚本与 UE 工具链定位 emscripten；
 # 注意：不能装在 C:\cache 下，Runner 运行时会把宿主机缓存目录挂载到 C:\cache，遮住镜像里的 emsdk
+# UE-LocalDataCachePath 把本地 DDC（含 Zen 本地缓存）放到宿主机挂载的 C:\cache 下，
+# 临时 Runner 容器销毁后仍可复用已编译的 Shader/Material 等派生数据（目录由 UE 自动创建）
 ENV UE_VERSION=${UE_VERSION} `
     UE_ROOT="C:\opt\unreal-engine" `
     EMSCRIPTEN_VERSION=${EMSCRIPTEN_VERSION} `
     WASM_EMSDK_ROOT="C:\opt\emsdk" `
-    EMSDK="C:\opt\emsdk"
+    EMSDK="C:\opt\emsdk" `
+    UE-LocalDataCachePath="C:\cache\UnrealDDC"
 
 # 7-Zip 的 MSI 不会把安装目录写入 PATH，追加到机器级 PATH 供 job 内的 "7z x" 使用；
 # 同时追加 emsdk 根目录与 emscripten 工具目录，便于直接调用 emcc

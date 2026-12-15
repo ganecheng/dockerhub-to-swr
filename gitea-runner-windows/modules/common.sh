@@ -414,6 +414,74 @@ function install_dotnet48_sdk() {
   echo "    sdk tools: $sdk_tools_dir"
 }
 
+# 预热 Emscripten sysroot 系统库缓存（避免每个临时 Runner 容器现场重编约 200s+）
+# 说明: em++ 默认把系统库编译到 upstream/emscripten/cache/sysroot；
+#       这里用 UE 5.9 Wasm Shipping 链接的同类参数（wasm64 + pthread + wasmfs + emmalloc）
+#       执行一次最小链接，把 sysroot 库固化进镜像层
+function prewarm_emsdk_sysroot() {
+  local emsdk_root=${1:?}
+  local emsdk_root_win=${emsdk_root//\//\\}
+  local lib_dir="${emsdk_root}/upstream/emscripten/cache/sysroot/lib/wasm64-emscripten"
+  local lib_dir_win="${emsdk_root_win}\\upstream\\emscripten\\cache\\sysroot\\lib\\wasm64-emscripten"
+  local warm_dir="${emsdk_root}/.sysroot-prewarm"
+
+  echo ">>> Prewarming Emscripten sysroot libraries (wasm64 + pthread + wasmfs)..."
+  rm -rf "$warm_dir"
+  mkdir -p "$warm_dir"
+  cat > "${warm_dir}/prewarm.cpp" <<'EOF'
+#include <cstdio>
+
+int main()
+{
+    std::puts("sysroot prewarm");
+    return 0;
+}
+EOF
+
+  (
+    cd "$emsdk_root"
+    source ./emsdk_env.sh > /dev/null
+    unset EM_CACHE
+    cd "$warm_dir"
+    em++ -O1 -m64 -pthread \
+      -sPROXY_TO_PTHREAD \
+      -sPTHREAD_POOL_SIZE=4 \
+      -sALLOW_MEMORY_GROWTH=1 \
+      -sWASMFS=1 \
+      -sFORCE_FILESYSTEM=1 \
+      -sMALLOC=emmalloc \
+      -sEXIT_RUNTIME=1 \
+      -sMEMORY64=2 \
+      prewarm.cpp -o prewarm.js
+  )
+
+  local required=(
+    crt1_proxy_main.o
+    crtbegin-mt.o
+    libal.a
+    libc++-mt-noexcept.a
+    libc++abi-mt-noexcept.a
+    libc-mt.a
+    libclang_rt.builtins-mt.a
+    libemmalloc-mt.a
+    libGL-mt-getprocaddr.a
+    libhtml5.a
+    libsockets-mt.a
+    libstubs.a
+    libwasmfs-mt.a
+  )
+  local f
+  for f in "${required[@]}"; do
+    if [[ ! -s "${lib_dir}/${f}" ]]; then
+      echo "ERROR: Emscripten sysroot 预热缺少 ${f}（${lib_dir_win}）" >&2
+      exit 1
+    fi
+  done
+
+  rm -rf "$warm_dir"
+  echo ">>> Emscripten sysroot prewarmed: ${lib_dir_win}"
+}
+
 # 安装 Emscripten SDK（Unreal Engine HTML5/Web 打包的 Wasm 工具链）
 # 参数: $1 - emsdk 版本号（须与引擎 Wasm SDK 要求的 MainVersion 一致，如 6.0.10）
 # 安装路径: ${WASM_EMSDK_ROOT:-C:/opt/emsdk}
@@ -451,6 +519,8 @@ function install_emsdk() {
     echo "ERROR: emcc 版本与目标不一致（期望 ${version}）: ${emcc_version}" >&2
     exit 1
   fi
+
+  prewarm_emsdk_sysroot "$emsdk_root"
 
   # 清理 git 元数据与下载缓存（emsdk 运行期不再需要）
   rm -rf "$emsdk_root/.git" "$emsdk_root/downloads"

@@ -72,8 +72,13 @@ gitea-runner-windows/               ← 基础镜像
 > `UE_VERSION`（构建参数，默认 `5.9`）核对 `Engine/Build/Build.version`，`UE_ROOT` 已含引擎时
 > 直接跳过）。为支持 UE 5.9 的 HTML5/Web（Wasm）打包，镜像预装 Emscripten SDK `6.0.10`
 > （版本由引擎 Wasm SDK 的 `MainVersion` 钉定，可用构建参数 `EMSCRIPTEN_VERSION` 覆盖），
-> 安装在 `WASM_EMSDK_ROOT`（默认 `C:\opt\emsdk`，不能放 `C:\cache`，Runner 运行时会挂载覆盖），并设置 `EMSDK`、追加 emsdk 与
-> `upstream\emscripten` 到机器级 PATH；`emcc` 即可直接调用。
+> 安装在 `WASM_EMSDK_ROOT`（默认 `C:\opt\emsdk`，不能放 `C:\cache`，Runner 运行时会挂载覆盖），
+> 构建时已用与 UE 5.9 Wasm Shipping 相同的链接参数（wasm64 + pthread + wasmfs + emmalloc）预热
+> `wasm64-emscripten` 的 sysroot 系统库缓存（`upstream\emscripten\cache\sysroot`），并设置 `EMSDK`、
+> 追加 emsdk 与 `upstream\emscripten` 到机器级 PATH；`emcc` 即可直接调用。镜像同时设置
+> `UE-LocalDataCachePath=C:\cache\UnrealDDC`，让本地 DDC（含 Zen 本地缓存 `<path>\Zen`）落到
+> Runner 挂载的持久化 `C:\cache`，临时容器销毁后仍可复用已编译的 Shader/Material；
+> 未挂载 `C:\cache` 时仅落在容器可写层。
 >
 > ```yaml
 > runs-on: windows-unreal

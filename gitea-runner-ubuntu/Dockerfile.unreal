@@ -13,7 +13,10 @@ ARG EMSCRIPTEN_VERSION=6.0.10
 
 # UE_ROOT 为引擎安装目录：引擎本体受 EULA 与账号授权限制不预置在镜像中，
 # 由 job 内 unreal-install 从内部制品库下载 Installed Build，或运行容器时 bind mount 到该目录
-# WASM_EMSDK_ROOT/EMSDK 指向预置的 emsdk，供 job 内的 Web 打包脚本与 UE 工具链定位 emscripten
+# WASM_EMSDK_ROOT/EMSDK 指向预置的 emsdk（构建时已预热 wasm64 sysroot 系统库缓存），
+# 供 job 内的 Web 打包脚本与 UE 工具链定位 emscripten
+# UE-LocalDataCachePath 指向 /cache/UnrealDDC：运行时把宿主机持久化目录挂载到 /cache
+# 即可跨临时容器复用 DDC（含 Zen 本地缓存）；未挂载时仅落在容器可写层
 ENV UE_VERSION=${UE_VERSION} \
     UE_ROOT=/opt/unreal-engine \
     UE_USER=ue4 \
@@ -23,11 +26,14 @@ ENV UE_VERSION=${UE_VERSION} \
     EMSCRIPTEN_VERSION=${EMSCRIPTEN_VERSION} \
     WASM_EMSDK_ROOT=/opt/emsdk \
     EMSDK=/opt/emsdk \
+    UE-LocalDataCachePath=/cache/UnrealDDC \
     PATH="/opt/emsdk:/opt/emsdk/upstream/emscripten:${PATH}"
 
 # 模块化安装脚本
 COPY gitea-runner-ubuntu/modules/common.sh gitea-runner-ubuntu/modules/unreal.sh /tmp/
 RUN bash /tmp/unreal.sh && rm -f /tmp/*.sh
+# DDC 目录归属 ue4（unreal-run 切到该用户运行工具）；bind mount /cache 时需保证宿主机目录对 ue4 可写
+RUN mkdir -p /cache/UnrealDDC && chown -R "${UE_USER}:" /cache
 
 # job 内获取引擎（unreal-install，与 Windows 镜像共用同一份脚本）与以非 root 用户运行引擎工具（unreal-run）
 COPY common/unreal-install.sh /usr/local/bin/unreal-install
