@@ -72,7 +72,7 @@ gitea-runner-windows/               ← 基础镜像
 > `UE_VERSION`（构建参数，默认 `5.9`）核对 `Engine/Build/Build.version`，`UE_ROOT` 已含引擎时
 > 直接跳过）。为支持 UE 5.9 的 HTML5/Web（Wasm）打包，镜像预装 Emscripten SDK `6.0.10`
 > （版本由引擎 Wasm SDK 的 `MainVersion` 钉定，可用构建参数 `EMSCRIPTEN_VERSION` 覆盖），
-> 安装在 `WASM_EMSDK_ROOT`（默认 `C:\cache\emsdk`），并设置 `EMSDK`、追加 emsdk 与
+> 安装在 `WASM_EMSDK_ROOT`（默认 `C:\opt\emsdk`，不能放 `C:\cache`，Runner 运行时会挂载覆盖），并设置 `EMSDK`、追加 emsdk 与
 > `upstream\emscripten` 到机器级 PATH；`emcc` 即可直接调用。
 >
 > ```yaml

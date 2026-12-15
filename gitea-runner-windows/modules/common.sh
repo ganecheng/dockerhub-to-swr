@@ -416,12 +416,12 @@ function install_dotnet48_sdk() {
 
 # 安装 Emscripten SDK（Unreal Engine HTML5/Web 打包的 Wasm 工具链）
 # 参数: $1 - emsdk 版本号（须与引擎 Wasm SDK 要求的 MainVersion 一致，如 6.0.10）
-# 安装路径: ${WASM_EMSDK_ROOT:-C:/cache/emsdk}
+# 安装路径: ${WASM_EMSDK_ROOT:-C:/opt/emsdk}
 # 说明: emscripten-releases 的压缩包用 Python tarfile/zipfile 解压，不依赖 7-Zip；
 #       用 core.autocrlf=false 克隆，避免 Git Bash 下脚本带 CRLF 无法执行
 function install_emsdk() {
   local version=${1:?}
-  local emsdk_root=${WASM_EMSDK_ROOT:-C:/cache/emsdk}
+  local emsdk_root=${WASM_EMSDK_ROOT:-C:/opt/emsdk}
   emsdk_root=${emsdk_root//\\//}
   emsdk_root=${emsdk_root%/}
 

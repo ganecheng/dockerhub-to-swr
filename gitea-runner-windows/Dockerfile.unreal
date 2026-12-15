@@ -13,16 +13,17 @@ ARG EMSCRIPTEN_VERSION=6.0.10
 # UE_ROOT 为引擎安装目录：引擎本体受 EULA 与账号授权限制不预置在镜像中，
 # 由 job 内 unreal-install 从内部制品库下载 Installed Build，或运行容器时挂载到该目录
 # WASM_EMSDK_ROOT/EMSDK 指向预置的 emsdk，供 job 内的 Web 打包脚本与 UE 工具链定位 emscripten
+# 注意：不能装在 C:\cache 下，Runner 运行时会把宿主机缓存目录挂载到 C:\cache，遮住镜像里的 emsdk
 ENV UE_VERSION=${UE_VERSION} `
     UE_ROOT="C:\opt\unreal-engine" `
     EMSCRIPTEN_VERSION=${EMSCRIPTEN_VERSION} `
-    WASM_EMSDK_ROOT="C:\cache\emsdk" `
-    EMSDK="C:\cache\emsdk"
+    WASM_EMSDK_ROOT="C:\opt\emsdk" `
+    EMSDK="C:\opt\emsdk"
 
 # 7-Zip 的 MSI 不会把安装目录写入 PATH，追加到机器级 PATH 供 job 内的 "7z x" 使用；
 # 同时追加 emsdk 根目录与 emscripten 工具目录，便于直接调用 emcc
 # 双引号须写成 \"：Windows 的进程参数解析会吃掉裸引号，导致 pwsh 收到残缺表达式
-RUN [Environment]::SetEnvironmentVariable('PATH', \"${env:PATH};C:\Program Files\7-Zip;C:\cache\emsdk;C:\cache\emsdk\upstream\emscripten\", 'Machine')
+RUN [Environment]::SetEnvironmentVariable('PATH', \"${env:PATH};C:\Program Files\7-Zip;C:\opt\emsdk;C:\opt\emsdk\upstream\emscripten\", 'Machine')
 
 # 模块化安装脚本（Git Bash 版）
 COPY gitea-runner-windows/modules/common.sh gitea-runner-windows/modules/unreal.sh C:/tmp/
