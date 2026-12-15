@@ -2,7 +2,7 @@
 
 > 本文件统计本仓库中所有 Dockerfile、GitHub Actions workflow 和 shell 脚本引用的开源组件版本号。
 >
-> 最后更新：2026-12-14
+> 最后更新：2026-12-15
 
 ---
 
@@ -111,6 +111,7 @@
 | Godot 导出模板         | `4.8`        | `4.8` (已是最新)   | `4.8` (已是最新)   | `4.8` (已是最新)    | https://github.com/godotengine/godot/releases                                               | `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/modules/godot.sh`                                                                                  | 仅保留 Web 与 Windows 平台 (裁剪后约 683 MiB)                                                                                                      |
 | Unreal Engine          | `5.9`        | `5.9` (已是最新)   | `5.9` (已是最新)   | `5.9` (已是最新)    | https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-windows/Dockerfile.unreal`, `common/unreal-install.sh`                                                    | 构建目标版本（引擎本体受 EULA 限制不预置，job 运行时提供 Installed Build；Epic 已发布 5.9 Release Notes）                                          |
 | Blender                | `5.3.1`      | `5.3.1` (已是最新) | `5.3.1` (已是最新) | `5.3.1` (已是最新)  | https://download.blender.org/release/                                                       | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-ubuntu/modules/common.sh`                                                                                 | 最新稳定版，供 Ubuntu 侧 unreal 扩展做资产制作（后台模式）；Windows 容器无法以 -b 无头模式运行 Blender，故 Windows 侧不预置；4.5 为 LTS 版本线     |
+| Emscripten SDK         | `6.0.10`     | `6.0.13`           | `6.0.13`           | `6.0.13`            | https://github.com/emscripten-core/emsdk/tags                                               | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-ubuntu/modules/common.sh`, `gitea-runner-windows/Dockerfile.unreal`, `gitea-runner-windows/modules/common.sh` | UE 5.9 Wasm SDK 要求的版本（`MainVersion` 6.0.10），供 HTML5/Web 打包；被动跟随 UE，禁止单独升级                     |
 | UE Linux 运行/编译依赖 | apt 默认最新 | -                  | -                  | -                   | -                                                                                           | `gitea-runner-ubuntu/modules/common.sh` (`install_unreal_system_deps`)                                                                                           | X11/GL/Vulkan(lavapipe)/字体/音频/CEF 运行库与源码编译 -dev 头文件                                                                                 |
 
 ---
@@ -264,7 +265,7 @@
   （`16111833` 即 23.0 → `17093898` 即 24.0）、audio.cpp（`v0.9.7` →
   `v0.9.8`）、GitHub CLI（`2.106.1` → `2.107.0`）、Qwen Code（`0.29.9` →
   同线 `0.29.10`，新线 `0.30.0`）、cargo-xwin（`0.24.2` → `0.25.0`）、
-  Flutter（`3.50.2` → `3.50.3`）。
+  Flutter（`3.50.2` → `3.50.3`）、Emscripten SDK（`6.0.10` → `6.0.13`，被动跟随 UE 5.9 Wasm SDK 要求）。
 - 其余组件与上游最新 GA 一致：pytorch/pytorch `2.15.0`、Gitea Runner `6.2.0`、
   Gitea CLI `0.16.0`、Node.js `26.15.0`、kubectl `1.37.4`、Helm `4.3.3`、
   Forma `0.4.6`、Apache Maven `3.10.3`、fonttools `4.69.1`、
@@ -308,6 +309,9 @@
   Windows SDK >= 10.0.22621.0）：Epic 的 5.9 文档页标注推荐 Visual Studio 2026，
   但该页由 JS 渲染且需登录，阈值尚未复核，若 5.9 提高要求须同步
   `verify_unreal_toolchain` 与 windows 基础镜像。Ubuntu 侧仅 x86_64。
+- `Emscripten SDK` 版本由 UE 5.9 的 Wasm SDK `MainVersion` 钉定为 `6.0.10`（上游最新 `6.0.13`），
+  两个 unreal 扩展镜像的 `EMSCRIPTEN_VERSION` 构建参数须与引擎要求保持一致，禁止单独升级；
+  升级 UE 版本时须同步修改 Dockerfile、`versions.md` 与工程内的 Wasm SDK 版本。
 - **查询地址** 列为该行版本数据的取数页面；标注 "-" 表示跟随 apt / latest 策略，
   无上游版本可查（可在镜像内用 `apt-cache policy <包名>` 验证实际安装版本）。
 - `audio.cpp` 另有模型变体 tag（如 `v0.9.2-drama3-base-small`）与应用版本同源，
