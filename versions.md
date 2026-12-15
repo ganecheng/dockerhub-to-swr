@@ -2,7 +2,7 @@
 
 > 本文件统计本仓库中所有 Dockerfile、GitHub Actions workflow 和 shell 脚本引用的开源组件版本号。
 >
-> 最后更新：2026-12-15
+> 最后更新：2026-12-16
 
 ---
 
@@ -46,12 +46,12 @@
 |--------------|-----------|----------------------|----------------------|----------------------|-------------------------------------------------|---------------------------------------------------------------------|---------------------------------------------------------------------|
 | Gitea Runner | `6.2.0`   | `6.2.0` (已是最新)   | `6.2.0` (已是最新)   | `6.2.0` (已是最新)   | https://gitea.com/gitea/runner/releases         | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | CI/CD Runner                                                        |
 | Node.js      | `26.15.0` | `26.15.0` (已是最新) | `26.15.0` (已是最新) | `26.15.0` (已是最新) | https://nodejs.org/dist/index.json              | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | JavaScript 运行时                                                   |
-| Qwen Code    | `0.29.9`  | `0.30.0`             | `0.29.10` (已是最新) | `0.29.10` (已是最新) | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 终端 AI 编码助手                                                    |
+| Qwen Code    | `0.29.9`  | `0.30.2`             | `0.29.10`            | `0.29.10`            | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 终端 AI 编码助手                                                    |
 | kubectl      | `1.37.4`  | `1.37.4` (已是最新)  | `1.37.4` (已是最新)  | `1.37.4` (已是最新)  | https://dl.k8s.io/release/stable.txt            | `gitea-runner-ubuntu/Dockerfile`                                    | Kubernetes 命令行工具                                               |
 | Helm         | `4.3.3`   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | https://github.com/helm/helm/releases           | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                  | Kubernetes 包管理器                                                 |
 | GitHub CLI   | `2.106.1` | `2.107.0`            | `2.106.1` (已是最新) | `2.106.1` (已是最新) | https://github.com/cli/cli/releases             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | GitHub 命令行工具                                                   |
 | Gitea CLI    | `0.16.0`  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | https://gitea.com/gitea/tea/releases            | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | Gitea 命令行工具                                                    |
-| Forma        | `0.4.6`   | `0.4.6` (已是最新)   | `0.4.6` (已是最新)   | `0.4.6` (已是最新)   | https://github.com/wrong-nebula/forma/releases  | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 纯 Rust 无头 3D 建模 CLI（Windows 经 npm 包 forma-3d 的 WASM 实现） |
+| Forma        | `0.4.6`   | `0.4.7`              | `0.4.7`              | `0.4.7`              | https://github.com/wrong-nebula/forma/releases  | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 纯 Rust 无头 3D 建模 CLI（Windows 经 npm 包 forma-3d 的 WASM 实现） |
 | fonttools    | `4.69.1`  | `4.69.1` (已是最新)  | `4.69.1` (已是最新)  | `4.69.1` (已是最新)  | https://pypi.org/project/fonttools/             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | 中文字体子集化工具（Web 构建预装）                                  |
 | Noto Sans SC | `2.004`   | -                    | -                    | -                    | https://github.com/notofonts/noto-cjk/tags      | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile` | noto-cjk `Sans2.004` 的 SC 子集源字体（OTF，约 8 MB）               |
 
@@ -88,7 +88,7 @@
 
 | 组件                       | 版本                   | MAJOR 最新版本             | MINOR 最新版本             | PATCH 最新版本             | 查询地址                                                                          | 引用文件                                                                                                                       | 说明                                            |
 |----------------------------|------------------------|----------------------------|----------------------------|----------------------------|-----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------|
-| Flutter SDK                | `3.50.2`               | `3.50.3` (已是最新)        | `3.50.3` (已是最新)        | `3.50.3` (已是最新)        | https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json | `gitea-runner-ubuntu/Dockerfile.flutter`, `gitea-runner-windows/Dockerfile.flutter`, `gitea-runner-windows/modules/flutter.sh` | Flutter 跨平台框架                              |
+| Flutter SDK                | `3.50.2`               | `3.50.3`                   | `3.50.3`                   | `3.50.3`                   | https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json | `gitea-runner-ubuntu/Dockerfile.flutter`, `gitea-runner-windows/Dockerfile.flutter`, `gitea-runner-windows/modules/flutter.sh` | Flutter 跨平台框架                              |
 | Android Command-line Tools | `16111833`             | `17093898`                 | `17093898`                 | `17093898`                 | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | Android SDK 命令行工具 (cmdline-tools 23.0)     |
 | Android Platform Tools     | latest                 | -                          | -                          | -                          | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | ADB 等平台工具                                  |
 | Android SDK Platform 37    | API 37.0 / 37.1 / 37.2 | API 37.2 (已是最新)        | API 37.2 (已是最新)        | API 37.2 (已是最新)        | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | Android 37 编译平台 (37.0 / 37.1 / 37.2 各一份) |
@@ -105,14 +105,14 @@
 
 ## 7. 游戏引擎 (Godot / Unreal Engine) 与 Blender
 
-| 组件                   | 版本         | MAJOR 最新版本     | MINOR 最新版本     | PATCH 最新版本      | 查询地址                                                                                    | 引用文件                                                                                                                                                         | 说明                                                                                                                                               |
-|------------------------|--------------|--------------------|--------------------|---------------------|---------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
-| Godot Engine           | `4.8`        | `4.8` (已是最新)   | `4.8` (已是最新)   | `4.8` (已是最新)    | https://github.com/godotengine/godot/releases                                               | `gitea-runner-ubuntu/Dockerfile.godot`, `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/Dockerfile.godot`, `gitea-runner-windows/modules/godot.sh` | 游戏引擎 (headless 导入/导出，Ubuntu 与 Windows 双端)                                                                                              |
-| Godot 导出模板         | `4.8`        | `4.8` (已是最新)   | `4.8` (已是最新)   | `4.8` (已是最新)    | https://github.com/godotengine/godot/releases                                               | `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/modules/godot.sh`                                                                                  | 仅保留 Web 与 Windows 平台 (裁剪后约 683 MiB)                                                                                                      |
-| Unreal Engine          | `5.9`        | `5.9` (已是最新)   | `5.9` (已是最新)   | `5.9` (已是最新)    | https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-windows/Dockerfile.unreal`, `common/unreal-install.sh`                                                    | 构建目标版本（引擎本体受 EULA 限制不预置，job 运行时提供 Installed Build；Epic 已发布 5.9 Release Notes）                                          |
-| Blender                | `5.3.1`      | `5.3.1` (已是最新) | `5.3.1` (已是最新) | `5.3.1` (已是最新)  | https://download.blender.org/release/                                                       | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-ubuntu/modules/common.sh`                                                                                 | 最新稳定版，供 Ubuntu 侧 unreal 扩展做资产制作（后台模式）；Windows 容器无法以 -b 无头模式运行 Blender，故 Windows 侧不预置；4.5 为 LTS 版本线     |
-| Emscripten SDK         | `6.0.10`     | `6.0.13`           | `6.0.13`           | `6.0.13`            | https://github.com/emscripten-core/emsdk/tags                                               | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-ubuntu/modules/common.sh`, `gitea-runner-windows/Dockerfile.unreal`, `gitea-runner-windows/modules/common.sh` | UE 5.9 Wasm SDK 要求的版本（`MainVersion` 6.0.10），供 HTML5/Web 打包；被动跟随 UE，禁止单独升级                     |
-| UE Linux 运行/编译依赖 | apt 默认最新 | -                  | -                  | -                   | -                                                                                           | `gitea-runner-ubuntu/modules/common.sh` (`install_unreal_system_deps`)                                                                                           | X11/GL/Vulkan(lavapipe)/字体/音频/CEF 运行库与源码编译 -dev 头文件                                                                                 |
+| 组件                   | 版本         | MAJOR 最新版本     | MINOR 最新版本     | PATCH 最新版本      | 查询地址                                                                                    | 引用文件                                                                                                                                                             | 说明                                                                                                                                               |
+|------------------------|--------------|--------------------|--------------------|---------------------|---------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| Godot Engine           | `4.8`        | `4.8` (已是最新)   | `4.8` (已是最新)   | `4.8` (已是最新)    | https://github.com/godotengine/godot/releases                                               | `gitea-runner-ubuntu/Dockerfile.godot`, `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/Dockerfile.godot`, `gitea-runner-windows/modules/godot.sh`     | 游戏引擎 (headless 导入/导出，Ubuntu 与 Windows 双端)                                                                                              |
+| Godot 导出模板         | `4.8`        | `4.8` (已是最新)   | `4.8` (已是最新)   | `4.8` (已是最新)    | https://github.com/godotengine/godot/releases                                               | `gitea-runner-ubuntu/modules/godot.sh`, `gitea-runner-windows/modules/godot.sh`                                                                                      | 仅保留 Web 与 Windows 平台 (裁剪后约 683 MiB)                                                                                                      |
+| Unreal Engine          | `5.9`        | `5.9` (已是最新)   | `5.9` (已是最新)   | `5.9` (已是最新)    | https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-9-release-notes | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-windows/Dockerfile.unreal`, `common/unreal-install.sh`                                                        | 构建目标版本（引擎本体受 EULA 限制不预置，job 运行时提供 Installed Build；Epic 已发布 5.9 Release Notes）                                          |
+| Blender                | `5.3.1`      | `5.3.1` (已是最新) | `5.3.1` (已是最新) | `5.3.1` (已是最新)  | https://download.blender.org/release/                                                       | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-ubuntu/modules/common.sh`                                                                                     | 最新稳定版，供 Ubuntu 侧 unreal 扩展做资产制作（后台模式）；Windows 容器无法以 -b 无头模式运行 Blender，故 Windows 侧不预置；4.5 为 LTS 版本线     |
+| Emscripten SDK         | `6.0.10`     | `7.0.5`            | `6.0.13`           | `6.0.13`            | https://github.com/emscripten-core/emsdk/tags                                               | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-ubuntu/modules/common.sh`, `gitea-runner-windows/Dockerfile.unreal`, `gitea-runner-windows/modules/common.sh` | UE 5.9 Wasm SDK 要求的版本（`MainVersion` 6.0.10），供 HTML5/Web 打包；被动跟随 UE，禁止单独升级                                                   |
+| UE Linux 运行/编译依赖 | apt 默认最新 | -                  | -                  | -                   | -                                                                                           | `gitea-runner-ubuntu/modules/common.sh` (`install_unreal_system_deps`)                                                                                               | X11/GL/Vulkan(lavapipe)/字体/音频/CEF 运行库与源码编译 -dev 头文件                                                                                 |
 
 ---
 
@@ -160,7 +160,7 @@
 
 | 项目    | 仓库                | Commit    | MAJOR 最新版本 | MINOR 最新版本       | PATCH 最新版本       | 查询地址                                      | 引用文件          | 说明              |
 |---------|---------------------|-----------|----------------|----------------------|----------------------|-----------------------------------------------|-------------------|-------------------|
-| ComfyUI | `Comfy-Org/ComfyUI` | `v0.48.0` | `v0.48.0`      | `v0.48.0` (已是最新) | `v0.48.0` (已是最新) | https://github.com/Comfy-Org/ComfyUI/releases | `comfyui/code.sh` | AI 图像生成工作流 |
+| ComfyUI | `Comfy-Org/ComfyUI` | `v0.48.0` | `v0.49.0`      | `v0.48.0` (已是最新) | `v0.48.0` (已是最新) | https://github.com/Comfy-Org/ComfyUI/releases | `comfyui/code.sh` | AI 图像生成工作流 |
 
 ---
 
@@ -169,7 +169,7 @@
 | Action                       | 版本 | MAJOR 最新版本      | MINOR 最新版本      | PATCH 最新版本      | 查询地址                                               | 引用文件                    | 说明              |
 |------------------------------|------|---------------------|---------------------|---------------------|--------------------------------------------------------|-----------------------------|-------------------|
 | `actions/checkout`           | `v7` | `v7.0.1` (已是最新) | `v7.0.1` (已是最新) | `v7.0.1` (已是最新) | https://github.com/actions/checkout/releases           | 全部 workflow               | 代码检出          |
-| `docker/setup-docker-action` | `v5` | `v5.7.0` (已是最新) | `v5.7.0` (已是最新) | `v5.7.0` (已是最新) | https://github.com/docker/setup-docker-action/releases | 全部 workflow               | Docker 环境初始化 |
+| `docker/setup-docker-action` | `v5` | `v5.8.0` (已是最新) | `v5.8.0` (已是最新) | `v5.8.0` (已是最新) | https://github.com/docker/setup-docker-action/releases | 全部 workflow               | Docker 环境初始化 |
 | `docker/login-action`        | `v4` | `v4.8.0` (已是最新) | `v4.8.0` (已是最新) | `v4.8.0` (已是最新) | https://github.com/docker/login-action/releases        | 全部需登录 ghcr 的 workflow | 容器仓库登录      |
 | `actions/upload-artifact`    | `v7` | `v7.0.2` (已是最新) | `v7.0.2` (已是最新) | `v7.0.2` (已是最新) | https://github.com/actions/upload-artifact/releases    | `issue-sync-image.yml`      | 构建产物上传      |
 
@@ -264,14 +264,16 @@
   → 上游 `v1.8.4`，1.7 线为 `v1.7.3`）、Android Command-line Tools
   （`16111833` 即 23.0 → `17093898` 即 24.0）、audio.cpp（`v0.9.7` →
   `v0.9.8`）、GitHub CLI（`2.106.1` → `2.107.0`）、Qwen Code（`0.29.9` →
-  同线 `0.29.10`，新线 `0.30.0`）、cargo-xwin（`0.24.2` → `0.25.0`）、
-  Flutter（`3.50.2` → `3.50.3`）、Emscripten SDK（`6.0.10` → `6.0.13`，被动跟随 UE 5.9 Wasm SDK 要求）。
+  同线 `0.29.10`，新线 `0.30.2`）、cargo-xwin（`0.24.2` → `0.25.0`）、
+  Flutter（`3.50.2` → `3.50.3`）、Forma（`0.4.6` → `0.4.7`）、ComfyUI
+  （`v0.48.0` → `v0.49.0`）、Emscripten SDK（`6.0.10` → 同线 `6.0.13`，
+  新线 `7.0.5`，被动跟随 UE 5.9 Wasm SDK 要求）。
 - 其余组件与上游最新 GA 一致：pytorch/pytorch `2.15.0`、Gitea Runner `6.2.0`、
   Gitea CLI `0.16.0`、Node.js `26.15.0`、kubectl `1.37.4`、Helm `4.3.3`、
-  Forma `0.4.6`、Apache Maven `3.10.3`、fonttools `4.69.1`、
-  cargo-packager `0.11.8`、JMeter `5.6.3`、dumbproxy `1.52.5`、ttyd `1.7.7`、
-  Rust `1.100.1`、Godot `4.8`、Unreal Engine `5.9`、Blender `5.3.1`、
-  ComfyUI `v0.48.0` 等；GitHub Actions 均使用主版本浮标签。
+  Apache Maven `3.10.3`、fonttools `4.69.1`、cargo-packager `0.11.8`、
+  JMeter `5.6.3`、dumbproxy `1.52.5`、ttyd `1.7.7`、Rust `1.100.1`、
+  Godot `4.8`、Unreal Engine `5.9`、Blender `5.3.1` 等；GitHub Actions
+  均使用主版本浮标签。
 - `torchcodec` `0.17.*` 以通配补丁位锁定，构建时自动取该版本线最新补丁；
   上游已发布 `1.0.0`（cu132 / cu134 索引均已提供该版本），跨版本线升级需手动修改
   `install_pytorch.sh` 的版本约束。`torch` / `torchvision` / `torchaudio`
@@ -309,8 +311,9 @@
   Windows SDK >= 10.0.22621.0）：Epic 的 5.9 文档页标注推荐 Visual Studio 2026，
   但该页由 JS 渲染且需登录，阈值尚未复核，若 5.9 提高要求须同步
   `verify_unreal_toolchain` 与 windows 基础镜像。Ubuntu 侧仅 x86_64。
-- `Emscripten SDK` 版本由 UE 5.9 的 Wasm SDK `MainVersion` 钉定为 `6.0.10`（上游最新 `6.0.13`），
-  两个 unreal 扩展镜像的 `EMSCRIPTEN_VERSION` 构建参数须与引擎要求保持一致，禁止单独升级；
+- `Emscripten SDK` 版本由 UE 5.9 的 Wasm SDK `MainVersion` 钉定为 `6.0.10`
+  （同线最新 `6.0.13`，上游已发布 `7.0.5`），两个 unreal 扩展镜像的
+  `EMSCRIPTEN_VERSION` 构建参数须与引擎要求保持一致，禁止单独升级；
   升级 UE 版本时须同步修改 Dockerfile、`versions.md` 与工程内的 Wasm SDK 版本。
 - **查询地址** 列为该行版本数据的取数页面；标注 "-" 表示跟随 apt / latest 策略，
   无上游版本可查（可在镜像内用 `apt-cache policy <包名>` 验证实际安装版本）。
