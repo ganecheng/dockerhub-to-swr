@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/.NET Framework 4.8 SDK/Unreal Engine 工具链校验/Rust 安装
+# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/.NET Framework 4.8 SDK/Emscripten SDK/Unreal Engine 工具链校验/Rust 安装
 # 对应 Linux 版的 modules/common.sh
 # VS Build Tools 和 NuGet 已由基础镜像 (windows) 提供，无需在此安装
 
@@ -412,6 +412,50 @@ function install_dotnet48_sdk() {
   echo ">>> .NET Framework 4.8 SDK installed:"
   echo "    targeting pack: $reference_assembly"
   echo "    sdk tools: $sdk_tools_dir"
+}
+
+# 安装 Emscripten SDK（Unreal Engine HTML5/Web 打包的 Wasm 工具链）
+# 参数: $1 - emsdk 版本号（须与引擎 Wasm SDK 要求的 MainVersion 一致，如 6.0.10）
+# 安装路径: ${WASM_EMSDK_ROOT:-C:/cache/emsdk}
+# 说明: emscripten-releases 的压缩包用 Python tarfile/zipfile 解压，不依赖 7-Zip；
+#       用 core.autocrlf=false 克隆，避免 Git Bash 下脚本带 CRLF 无法执行
+function install_emsdk() {
+  local version=${1:?}
+  local emsdk_root=${WASM_EMSDK_ROOT:-C:/cache/emsdk}
+  emsdk_root=${emsdk_root//\\//}
+  emsdk_root=${emsdk_root%/}
+
+  echo ">>> Installing Emscripten SDK ${version} to ${emsdk_root}..."
+  rm -rf "$emsdk_root"
+  mkdir -p "$(dirname "$emsdk_root")"
+  git -c core.autocrlf=false clone --depth 1 --branch "$version" \
+    https://github.com/emscripten-core/emsdk.git "$emsdk_root"
+
+  (
+    cd "$emsdk_root"
+    ./emsdk install "$version"
+    ./emsdk activate "$version"
+  )
+
+  # 冒烟测试：加载激活后的环境并校验 emcc 版本号与目标一致
+  echo ">>> Verifying Emscripten SDK ${version}..."
+  local emcc_output emcc_version
+  emcc_output=$(
+    cd "$emsdk_root"
+    source ./emsdk_env.sh > /dev/null
+    emcc --version
+  )
+  emcc_version=${emcc_output%%$'\n'*}
+  echo ">>> ${emcc_version}"
+  if [[ "${emcc_version}" != *"${version}"* ]]; then
+    echo "ERROR: emcc 版本与目标不一致（期望 ${version}）: ${emcc_version}" >&2
+    exit 1
+  fi
+
+  # 清理 git 元数据与下载缓存（emsdk 运行期不再需要）
+  rm -rf "$emsdk_root/.git" "$emsdk_root/downloads"
+
+  echo ">>> Emscripten SDK ${version} installed"
 }
 
 # 校验基础镜像的 VS Build Tools 满足 Unreal Engine 5.9 最低要求，不满足则构建失败，

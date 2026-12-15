@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 共享安装函数库：架构检测、JDK/GraalVM/Maven/JMeter/Godot/Blender/Unreal Engine/Rust 安装
+# 共享安装函数库：架构检测、JDK/GraalVM/Maven/JMeter/Godot/Blender/Emscripten SDK/Unreal Engine/Rust 安装
 set -exuo pipefail
 
 # 封装 curl：统一超时和重试策略（与基础镜像 Dockerfile 一致）
@@ -259,6 +259,55 @@ function install_unreal_system_deps() {
   ldconfig -p | grep -E 'libGL\.so\.1|libEGL\.so\.1|libvulkan\.so\.1|libglib-2\.0\.so\.0' \
     || { echo "ERROR: UE 运行库缺失" >&2; exit 1; }
   rm -rf /var/cache/{apt,debconf} /var/lib/apt/lists/* /tmp/* /var/tmp/*
+}
+
+# 安装 Emscripten SDK（Unreal Engine HTML5/Web 打包的 Wasm 工具链）
+# 参数: $1 - emsdk 版本号（须与引擎 Wasm SDK 要求的 MainVersion 一致，如 6.0.10）
+#       $2 - (可选) 目录所有者用户名；非 root 运行 UE 时需把 emsdk 交给该用户，
+#            否则 emcc 写内嵌 cache（upstream/emscripten/cache）会因权限不足失败
+# 安装路径: ${WASM_EMSDK_ROOT:-/opt/emsdk}
+function install_emsdk() {
+  local version=${1:?}
+  local owner=${2:-}
+  local emsdk_root=${WASM_EMSDK_ROOT:-/opt/emsdk}
+  emsdk_root=${emsdk_root%/}
+
+  echo ">>> Installing Emscripten SDK ${version} to ${emsdk_root}..."
+  rm -rf "$emsdk_root"
+  mkdir -p "$(dirname "$emsdk_root")"
+  git clone --depth 1 --branch "$version" \
+    https://github.com/emscripten-core/emsdk.git "$emsdk_root"
+
+  (
+    cd "$emsdk_root"
+    ./emsdk install "$version"
+    ./emsdk activate "$version"
+  )
+
+  # 冒烟测试：加载激活后的环境并校验 emcc 版本号与目标一致
+  echo ">>> Verifying Emscripten SDK ${version}..."
+  local emcc_output emcc_version
+  emcc_output=$(
+    cd "$emsdk_root"
+    source ./emsdk_env.sh > /dev/null
+    emcc --version
+  )
+  emcc_version=${emcc_output%%$'\n'*}
+  echo ">>> ${emcc_version}"
+  if [[ "${emcc_version}" != *"${version}"* ]]; then
+    echo "ERROR: emcc 版本与目标不一致（期望 ${version}）: ${emcc_version}" >&2
+    exit 1
+  fi
+
+  # 清理 git 元数据与下载缓存（emsdk 运行期不再需要）
+  rm -rf "$emsdk_root/.git" "$emsdk_root/downloads"
+
+  # emcc 运行时会向 emsdk 目录下的内嵌 cache 写入缓存，须交给非 root 用户
+  if [[ -n "${owner}" ]]; then
+    chown -R "${owner}:" "$emsdk_root"
+  fi
+
+  echo ">>> Emscripten SDK ${version} installed"
 }
 
 # 创建运行 Unreal Engine 的非 root 用户（UBT 与引擎在 Linux 上拒绝以 root 运行）

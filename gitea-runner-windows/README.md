@@ -26,11 +26,11 @@ gitea-runner-windows/               ← 基础镜像
 ├── run.sh                         # 容器入口脚本（Git Bash，Runner 注册、守护进程）
 ├── config.template.yaml            # Runner 配置文件模板（环境变量占位符）
 ├── modules/                        # 模块化安装脚本
-│   ├── common.sh                   # 共享函数库 (Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/.NET Framework 4.8 SDK/Unreal Engine 工具链校验/Rust 安装)
+│   ├── common.sh                   # 共享函数库 (Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/.NET Framework 4.8 SDK/Emscripten SDK/Unreal Engine 工具链校验/Rust 安装)
 │   ├── setup.sh                    # 基础镜像安装脚本 (Node.js + Qwen Code + Forma + fonttools + Noto Sans SC 字体 + Gitea Runner)
 │   ├── flutter.sh                  # Flutter SDK 安装模块
 │   ├── godot.sh                    # 7-Zip + Godot 编辑器与导出模板安装模块
-│   ├── unreal.sh                   # 7-Zip + .NET Framework 4.8 SDK + UE 5.9 工具链校验安装模块
+│   ├── unreal.sh                   # 7-Zip + .NET Framework 4.8 SDK + UE 5.9 工具链校验 + Emscripten SDK 安装模块
 │   └── rust.sh                     # Rust 工具链 + cargo-packager + NSIS 缓存安装模块
 ├── Dockerfile.flutter               # gitea-runner-windows-flutter
 ├── Dockerfile.godot                 # gitea-runner-windows-godot
@@ -46,7 +46,7 @@ gitea-runner-windows/               ← 基础镜像
 | `gitea-runner-windows`         | `Dockerfile`         | windows 全部组件 + Node.js 26.15.0 + Qwen Code + Python 3 (Chocolatey) + fonttools 4.69.1 + Noto Sans SC 字体 + Forma 0.4.6 (WASM) + Gitea Runner 6.2.0 | `windows-latest,windows-2022`                 |
 | `gitea-runner-windows-flutter` | `Dockerfile.flutter` | + Flutter 3.50.2 (仅 Windows 桌面)                                                                                                                      | `windows-latest,windows-2022,windows-flutter` |
 | `gitea-runner-windows-godot`   | `Dockerfile.godot`   | + 7-Zip + Godot 4.8 (Windows 桌面 + Web 导出模板)                                                                                                     | `windows-latest,windows-2022,windows-godot`   |
-| `gitea-runner-windows-unreal`  | `Dockerfile.unreal`  | + 7-Zip + .NET Framework 4.8 SDK + UE 5.9 工具链校验 + `unreal-install`（引擎本体由 job 运行时提供）                                                    | `windows-latest,windows-2022,windows-unreal`  |
+| `gitea-runner-windows-unreal`  | `Dockerfile.unreal`  | + 7-Zip + .NET Framework 4.8 SDK + UE 5.9 工具链校验 + Emscripten SDK 6.0.10（Web 打包）+ `unreal-install`（引擎本体由 job 运行时提供）                   | `windows-latest,windows-2022,windows-unreal`  |
 | `gitea-runner-windows-rust`    | `Dockerfile.rust`    | + Rust 1.100.1 (rustfmt/clippy) + cargo-packager 0.11.8 + NSIS 3.09 缓存 + vcvars64 环境                                                                | `windows-latest,windows-2022,windows-rust`    |
 
 > windows 已包含：Windows Server Core ltsc2025 + VS Build Tools 2022 (MSVC v143, Windows SDK, CMake) + Git for
@@ -70,7 +70,10 @@ gitea-runner-windows/               ← 基础镜像
 > 共用同一份脚本：`UE_INSTALLED_BUILD_URL` 必填，归档须为 Installed Build，支持 zip / tar.gz，
 > `UE_INSTALLED_BUILD_SHA256` 校验、`UE_INSTALLED_BUILD_TOKEN` Bearer 鉴权；安装后与
 > `UE_VERSION`（构建参数，默认 `5.9`）核对 `Engine/Build/Build.version`，`UE_ROOT` 已含引擎时
-> 直接跳过）。
+> 直接跳过）。为支持 UE 5.9 的 HTML5/Web（Wasm）打包，镜像预装 Emscripten SDK `6.0.10`
+> （版本由引擎 Wasm SDK 的 `MainVersion` 钉定，可用构建参数 `EMSCRIPTEN_VERSION` 覆盖），
+> 安装在 `WASM_EMSDK_ROOT`（默认 `C:\cache\emsdk`），并设置 `EMSDK`、追加 emsdk 与
+> `upstream\emscripten` 到机器级 PATH；`emcc` 即可直接调用。
 >
 > ```yaml
 > runs-on: windows-unreal

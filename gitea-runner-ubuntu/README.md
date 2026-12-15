@@ -10,7 +10,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 ├── run.sh                          # 容器入口脚本（Docker 启动、Runner 注册、守护进程）
 ├── config.template.yaml            # Runner 配置文件模板（环境变量占位符）
 ├── modules/                        # 模块化安装脚本
-│   ├── common.sh                   # 共享函数库 (curl 封装、架构检测、JDK/Maven/JMeter/Godot/Blender/Unreal Engine/Rust 安装)
+│   ├── common.sh                   # 共享函数库 (curl 封装、架构检测、JDK/Maven/JMeter/Godot/Blender/Emscripten SDK/Unreal Engine/Rust 安装)
 │   ├── settings.xml                # Maven 阿里云镜像配置
 │   ├── jdk21.sh                    # Temurin JDK 21 + Maven 3.10.3
 │   ├── jdk25.sh                    # Temurin JDK 25 + Maven 3.10.3
@@ -18,7 +18,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 │   ├── graalvm-jdk25.sh            # Oracle GraalVM JDK 25 + Maven 3.10.3
 │   ├── jmeter.sh                   # Temurin JDK 25 + JMeter 5.6.3
 │   ├── godot.sh                    # Godot 编辑器 + Web/Windows 导出模板
-│   ├── unreal.sh                   # Unreal Engine 系统依赖 + 非 root 用户 ue4 + Blender
+│   ├── unreal.sh                   # Unreal Engine 系统依赖 + 非 root 用户 ue4 + Blender + Emscripten SDK
 │   ├── unreal-run.sh               # 以非 root 用户运行 UE 工具的包装脚本 (unreal-run)
 │   └── rust.sh                     # Rust 工具链 + cargo-xwin + cargo-packager + AppImage 工具
 ├── Dockerfile.jdk21                # gitea-runner-ubuntu-jdk21
@@ -44,7 +44,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 | `gitea-runner-ubuntu-jmeter`        | `Dockerfile.jmeter`        | + Temurin JDK 25 + JMeter 5.6.3                                                                                                                                                                            | `ubuntu-latest,ubuntu-26.10,ubuntu-jmeter`         | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-jmeter`         |
 | `gitea-runner-ubuntu-flutter`       | `Dockerfile.flutter`       | + Flutter 3.50.2 + Android SDK (compileSdk 37.2, NDK 30, build-tools 37) + OpenJDK 21                                                                                                                      | `ubuntu-latest,ubuntu-26.10,ubuntu-flutter`        | 仅 x86_64                                                                  |
 | `gitea-runner-ubuntu-godot`         | `Dockerfile.godot`         | + Godot 4.8 编辑器 + Web/Windows 导出模板                                                                                                                                                                | `ubuntu-latest,ubuntu-26.10,ubuntu-godot`          | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-godot`          |
-| `gitea-runner-ubuntu-unreal`        | `Dockerfile.unreal`        | + Unreal Engine 5.9 系统依赖 + 非 root 用户 ue4 + Blender 5.3.1 + `unreal-install` / `unreal-run`（引擎本体由 job 运行时提供）                                                                        | `ubuntu-latest,ubuntu-26.10,ubuntu-unreal`         | 仅 x86_64                                                                  |
+| `gitea-runner-ubuntu-unreal`        | `Dockerfile.unreal`        | + Unreal Engine 5.9 系统依赖 + 非 root 用户 ue4 + Blender 5.3.1 + Emscripten SDK 6.0.10（Web 打包）+ `unreal-install` / `unreal-run`（引擎本体由 job 运行时提供）                                       | `ubuntu-latest,ubuntu-26.10,ubuntu-unreal`         | 仅 x86_64                                                                  |
 | `gitea-runner-ubuntu-rust`          | `Dockerfile.rust`          | + Rust 1.100.1 (rustfmt/clippy) + cargo-xwin 0.24.2 (MSVC 交叉编译) + cargo-packager 0.11.8 + GPUI 图形依赖 (X11/Wayland/EGL/fontconfig)                                                                   | `ubuntu-latest,ubuntu-26.10,ubuntu-rust`           | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-rust`           |
 
 > 扩展镜像在基础标签之上追加各自的功能标签，无需重复声明基础标签。
@@ -73,7 +73,11 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 > `unreal-run <命令>` 以该用户身份执行（自动把 `$GITHUB_WORKSPACE` 属主改为 `ue4`，
 > 其余环境变量原样保留）。Blender 默认 `5.3.1`（构建参数 `BLENDER_VERSION` 可覆盖），
 > 安装在 `BLENDER_HOME`（`/opt/blender`），`BLENDER_BIN` 指向 `/usr/local/bin/blender`；
-> 官方 Linux 包只有 x86_64，故本扩展仅提供 x86_64 版本。
+> 官方 Linux 包只有 x86_64，故本扩展仅提供 x86_64 版本。为支持 UE 5.9 的 HTML5/Web（Wasm）
+> 打包，镜像预装 Emscripten SDK `6.0.10`（版本由引擎 Wasm SDK 的 `MainVersion` 钉定，可用构建参数
+> `EMSCRIPTEN_VERSION` 覆盖），安装在 `WASM_EMSDK_ROOT`（默认 `/opt/emsdk`），并设置 `EMSDK`、
+> 将 `/opt/emsdk` 与 `/opt/emsdk/upstream/emscripten` 加入 PATH；emsdk 目录归属 `ue4`，
+> 供 `unreal-run` 下的 `emcc` 写入内嵌 cache。
 >
 > ```yaml
 > runs-on: ubuntu-unreal

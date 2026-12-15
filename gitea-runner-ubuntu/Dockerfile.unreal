@@ -8,15 +8,22 @@ ARG ARCH_SUFFIX
 ARG UE_VERSION=5.9
 # 构建参数：Blender 版本号（资产制作，默认最新稳定版）
 ARG BLENDER_VERSION=5.3.1
+# 构建参数：Emscripten SDK 版本号（须与引擎 Wasm SDK 要求的 MainVersion 一致，供 HTML5/Web 打包使用）
+ARG EMSCRIPTEN_VERSION=6.0.10
 
 # UE_ROOT 为引擎安装目录：引擎本体受 EULA 与账号授权限制不预置在镜像中，
 # 由 job 内 unreal-install 从内部制品库下载 Installed Build，或运行容器时 bind mount 到该目录
+# WASM_EMSDK_ROOT/EMSDK 指向预置的 emsdk，供 job 内的 Web 打包脚本与 UE 工具链定位 emscripten
 ENV UE_VERSION=${UE_VERSION} \
     UE_ROOT=/opt/unreal-engine \
     UE_USER=ue4 \
     BLENDER_VERSION=${BLENDER_VERSION} \
     BLENDER_HOME=/opt/blender \
-    BLENDER_BIN=/usr/local/bin/blender
+    BLENDER_BIN=/usr/local/bin/blender \
+    EMSCRIPTEN_VERSION=${EMSCRIPTEN_VERSION} \
+    WASM_EMSDK_ROOT=/opt/emsdk \
+    EMSDK=/opt/emsdk \
+    PATH="/opt/emsdk:/opt/emsdk/upstream/emscripten:${PATH}"
 
 # 模块化安装脚本
 COPY gitea-runner-ubuntu/modules/common.sh gitea-runner-ubuntu/modules/unreal.sh /tmp/
