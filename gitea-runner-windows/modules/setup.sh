@@ -11,7 +11,7 @@ source "$(dirname "$0")/common.sh"
 
 install_node "${NODE_VERSION:?NODE_VERSION is required}"
 install_qwen_code "${QWEN_CODE_VERSION:?QWEN_CODE_VERSION is required}"
-install_forma "${FORMA_VERSION:?FORMA_VERSION is required}"
+install_sculta "${SCULTA_VERSION:?SCULTA_VERSION is required}"
 install_fonttools "${FONTTOOLS_VERSION:?FONTTOOLS_VERSION is required}"
 install_noto_sans_sc_font "${NOTO_CJK_VERSION:?NOTO_CJK_VERSION is required}"
 install_gitea_runner "${GITEA_RUNNER_VERSION:?GITEA_RUNNER_VERSION is required}"

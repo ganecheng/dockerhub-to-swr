@@ -36,7 +36,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 
 | 镜像名称                            | Dockerfile                 | 包含组件                                                                                                                                                                                                   | Runner 标签 (x86_64)                               | Runner 标签 (aarch64)                                                      |
 |-------------------------------------|----------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------|----------------------------------------------------------------------------|
-| `gitea-runner-ubuntu`               | `Dockerfile`               | Ubuntu 26.10 + Docker 28.5.2 + Gitea Runner 6.2.0 + Node.js 26.15.0 + Qwen Code + Python 3 + fonttools 4.69.1 + Noto Sans SC 字体 + Linux 编译工具链 (gcc/clang/cmake/ninja/GTK3) + Forma 0.4.6 + 常用工具 | `ubuntu-latest,ubuntu-26.10`                       | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10`                               |
+| `gitea-runner-ubuntu`               | `Dockerfile`               | Ubuntu 26.10 + Docker 28.5.2 + Gitea Runner 6.2.0 + Node.js 26.15.0 + Qwen Code + Python 3 + fonttools 4.69.1 + Noto Sans SC 字体 + Linux 编译工具链 (gcc/clang/cmake/ninja/GTK3) + Sculta 0.4.7 + 常用工具 | `ubuntu-latest,ubuntu-26.10`                       | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10`                               |
 | `gitea-runner-ubuntu-jdk21`         | `Dockerfile.jdk21`         | + Temurin JDK 21 + Maven 3.10.3                                                                                                                                                                            | `ubuntu-latest,ubuntu-26.10,ubuntu-jdk-21`         | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-jdk-21`         |
 | `gitea-runner-ubuntu-jdk25`         | `Dockerfile.jdk25`         | + Temurin JDK 25 + Maven 3.10.3                                                                                                                                                                            | `ubuntu-latest,ubuntu-26.10,ubuntu-jdk-25`         | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-jdk-25`         |
 | `gitea-runner-ubuntu-graalvm-jdk21` | `Dockerfile.graalvm-jdk21` | + GraalVM JDK 21 + Maven 3.10.3 + gcc/g++/zlib1g-dev (native-image)                                                                                                                                        | `ubuntu-latest,ubuntu-26.10,ubuntu-graalvm-jdk-21` | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-graalvm-jdk-21` |
@@ -112,12 +112,11 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 > `cargo build` 仍会访问 crates.io；如需加速可配置 crates.io 镜像源，或把
 > `CARGO_HOME` 的 `registry` / `git` 子目录映射到持久卷。
 
-> 基础镜像内置 Forma（可用构建参数 `FORMA_VERSION` 覆盖版本）：纯 Rust 无头 3D
-> 建模引擎，面向 AI agent 提供 CLI 与 MCP server，job 内用
-> `forma eval --strict --out part.glb script.forma` 即可生成模型并预览渲染。
+> 基础镜像内置 Sculta（原 Forma，可用构建参数 `SCULTA_VERSION` 覆盖版本）：纯 Rust 无头
+> 3D 建模引擎，面向 AI agent 提供 CLI 与 MCP server，job 内用
+> `sculta eval --strict --out part.glb script.sculta` 即可生成模型并预览渲染。
 > 上游 GitHub Releases 只发布 Linux musl 静态二进制（x86_64/aarch64，
-> 压缩包约 1.3 MB、解压后约 2.6 MB），镜像直接安装原生二进制，原生版额外支持
-> 本地 `load()` 与 `forma inspect`。
+> 压缩包约 1.3 MB、解压后约 2.6 MB），镜像直接安装原生二进制。
 
 > 基础镜像预装 fonttools（`FONTTOOLS_VERSION`，默认 4.69.1）与 Noto Sans SC 源字体
 > （`NOTO_CJK_VERSION`，默认 `Sans2.004`）：字体装在系统字体目录

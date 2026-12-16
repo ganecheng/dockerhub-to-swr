@@ -11,17 +11,17 @@ ARG DOCKER_VERSION=28.5.2
 # 构建参数：Node.js 版本号
 ARG NODE_VERSION=26.15.0
 # 构建参数：Qwen Code 版本号
-ARG QWEN_CODE_VERSION=0.29.9
+ARG QWEN_CODE_VERSION=0.30.2
 # 构建参数：kubectl 版本号
 ARG KUBECTL_VERSION=1.37.4
 # 构建参数：Helm 版本号
 ARG HELM_VERSION=4.3.3
 # 构建参数：GitHub CLI (gh) 版本号
-ARG GH_VERSION=2.106.1
+ARG GH_VERSION=2.107.0
 # 构建参数：Gitea CLI (tea) 版本号
 ARG TEA_VERSION=0.16.0
-# 构建参数：Forma 版本号（纯 Rust 无头 3D 建模 CLI，面向 AI agent）
-ARG FORMA_VERSION=0.4.6
+# 构建参数：Sculta 版本号（原 Forma，纯 Rust 无头 3D 建模 CLI，面向 AI agent）
+ARG SCULTA_VERSION=0.4.7
 # 构建参数：fonttools 版本号（中文字体子集化工具）
 ARG FONTTOOLS_VERSION=4.69.1
 # 构建参数：Noto Sans SC 源字体版本号（noto-cjk 仓库 tag）
@@ -115,14 +115,14 @@ RUN <<EOF
   chmod 755 /usr/local/bin/tea
   tea --version
 
-  # 下载并安装 Forma（纯 Rust 无头 3D 建模 CLI，面向 AI agent）
+  # 下载并安装 Sculta（原 Forma，纯 Rust 无头 3D 建模 CLI，面向 AI agent）
   # 发行包是 x86_64/aarch64 命名的静态 musl 二进制（压缩包约 1.3 MB，解压后约 2.6 MB），
   # 用 uname -m 架构命名
-  curl "https://github.com/wrong-nebula/forma/releases/download/v${FORMA_VERSION}/forma-linux-${docker_arch}-musl.tar.gz" -o /tmp/forma.tar.gz
-  tar -xzf /tmp/forma.tar.gz -C /usr/local/bin forma
-  chmod 755 /usr/local/bin/forma
-  rm -f /tmp/forma.tar.gz
-  forma --version
+  curl "https://github.com/wrong-nebula/sculta/releases/download/v${SCULTA_VERSION}/sculta-linux-${docker_arch}-musl.tar.gz" -o /tmp/sculta.tar.gz
+  tar -xzf /tmp/sculta.tar.gz -C /usr/local/bin sculta
+  chmod 755 /usr/local/bin/sculta
+  rm -f /tmp/sculta.tar.gz
+  sculta --version
 
   # 安装 fonttools（中文字体子集化脚本依赖）：预装后 job 内的
   # `pip install fonttools` 直接命中已安装版本，不再联网下载

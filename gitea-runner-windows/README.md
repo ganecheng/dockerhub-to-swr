@@ -27,7 +27,7 @@ gitea-runner-windows/               ← 基础镜像
 ├── config.template.yaml            # Runner 配置文件模板（环境变量占位符）
 ├── modules/                        # 模块化安装脚本
 │   ├── common.sh                   # 共享函数库 (Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/.NET Framework 4.8 SDK/Emscripten SDK/Unreal Engine 工具链校验/Rust 安装)
-│   ├── setup.sh                    # 基础镜像安装脚本 (Node.js + Qwen Code + Forma + fonttools + Noto Sans SC 字体 + Gitea Runner)
+│   ├── setup.sh                    # 基础镜像安装脚本 (Node.js + Qwen Code + Sculta + fonttools + Noto Sans SC 字体 + Gitea Runner)
 │   ├── flutter.sh                  # Flutter SDK 安装模块
 │   ├── godot.sh                    # 7-Zip + Godot 编辑器与导出模板安装模块
 │   ├── unreal.sh                   # 7-Zip + .NET Framework 4.8 SDK + UE 5.9 工具链校验 + Emscripten SDK 安装模块
@@ -43,7 +43,7 @@ gitea-runner-windows/               ← 基础镜像
 
 | 镜像名称                       | Dockerfile           | 包含组件                                                                                                                                                | Runner 标签                                   |
 |--------------------------------|----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
-| `gitea-runner-windows`         | `Dockerfile`         | windows 全部组件 + Node.js 26.15.0 + Qwen Code + Python 3 (Chocolatey) + fonttools 4.69.1 + Noto Sans SC 字体 + Forma 0.4.6 (WASM) + Gitea Runner 6.2.0 | `windows-latest,windows-2022`                 |
+| `gitea-runner-windows`         | `Dockerfile`         | windows 全部组件 + Node.js 26.15.0 + Qwen Code + Python 3 (Chocolatey) + fonttools 4.69.1 + Noto Sans SC 字体 + Sculta 0.4.7 (WASM) + Gitea Runner 6.2.0 | `windows-latest,windows-2022`                 |
 | `gitea-runner-windows-flutter` | `Dockerfile.flutter` | + Flutter 3.50.2 (仅 Windows 桌面)                                                                                                                      | `windows-latest,windows-2022,windows-flutter` |
 | `gitea-runner-windows-godot`   | `Dockerfile.godot`   | + 7-Zip + Godot 4.8 (Windows 桌面 + Web 导出模板)                                                                                                     | `windows-latest,windows-2022,windows-godot`   |
 | `gitea-runner-windows-unreal`  | `Dockerfile.unreal`  | + 7-Zip + .NET Framework 4.8 SDK + UE 5.9 工具链校验 + Emscripten SDK 6.0.10（Web 打包）+ `unreal-install`（引擎本体由 job 运行时提供）                   | `windows-latest,windows-2022,windows-unreal`  |
@@ -104,12 +104,12 @@ gitea-runner-windows/               ← 基础镜像
 > WinINet 缓存生成的 `Content.IE5` 联接点，并断言 `C:\opt\cargo`、`C:\opt\rustup`、
 > `%LOCALAPPDATA%\.cargo-packager` 内不再有重解析点（有则构建失败，提示具体路径）。
 
-> 基础镜像内置 Forma（可用 `FORMA_VERSION` 覆盖版本）：纯 Rust 无头 3D 建模引擎，
-> 面向 AI agent 提供 CLI 与 MCP server，job 内用 `forma eval --strict --out
-> part.glb script.forma` 即可生成模型并预览渲染。上游 GitHub Releases 只发布
-> Linux musl 二进制，Windows 侧经 npm 包 `forma-3d` 全局安装（WASM 实现，依赖
-> Node.js），命令名与 Linux 版一致（`forma` / `forma-3d` / `forma-mcp` /
-> `forma-3d-mcp`），但 WASM 版不支持本地 `load()` 与 `forma inspect`。
+> 基础镜像内置 Sculta（原 Forma，可用 `SCULTA_VERSION` 覆盖版本）：纯 Rust 无头 3D
+> 建模引擎，面向 AI agent 提供 CLI 与 MCP server，job 内用 `sculta eval --strict
+> --out part.glb script.sculta` 即可生成模型并预览渲染。上游 GitHub Releases 只发布
+> Linux musl 二进制，Windows 侧经 npm 包 `sculta-3d` 全局安装（WASM 实现，依赖
+> Node.js >= 18），命令名与 Linux 版一致（`sculta` / `sculta-3d` / `sculta-mcp` /
+> `sculta-3d-mcp`）。
 
 > 基础镜像预装 fonttools（`FONTTOOLS_VERSION`，默认 4.69.1）与 Noto Sans SC 源字体
 > （`NOTO_CJK_VERSION`，默认 `Sans2.004`）：字体安装到
@@ -128,7 +128,7 @@ docker build -f gitea-runner-windows/Dockerfile.flutter --build-arg BASE_IMAGE=g
 
 ## 工作原理
 
-基础镜像在 windows 之上补充 Node.js、Qwen Code CLI、Forma、fonttools、Noto Sans SC 字体和 Gitea Runner 二进制，扩展镜像在此基础上安装特定工具（Flutter SDK
+基础镜像在 windows 之上补充 Node.js、Qwen Code CLI、Sculta、fonttools、Noto Sans SC 字体和 Gitea Runner 二进制，扩展镜像在此基础上安装特定工具（Flutter SDK
 等）。构建时通过 `ARG BASE_IMAGE` 引用基础镜像，无需手动处理任何依赖关系。
 
 ### 启动流程（`run.sh`）
