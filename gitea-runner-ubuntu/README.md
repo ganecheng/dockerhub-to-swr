@@ -10,7 +10,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 ├── run.sh                          # 容器入口脚本（Docker 启动、Runner 注册、守护进程）
 ├── config.template.yaml            # Runner 配置文件模板（环境变量占位符）
 ├── modules/                        # 模块化安装脚本
-│   ├── common.sh                   # 共享函数库 (curl 封装、架构检测、JDK/Maven/JMeter/Godot/Blender/Emscripten SDK/Unreal Engine/Rust 安装)
+│   ├── common.sh                   # 共享函数库 (curl 封装、架构检测、JDK/Maven/JMeter/Godot/Blender/Emscripten SDK/Unreal Engine/免费中文字体/Rust 安装)
 │   ├── settings.xml                # Maven 阿里云镜像配置
 │   ├── jdk21.sh                    # Temurin JDK 21 + Maven 3.10.3
 │   ├── jdk25.sh                    # Temurin JDK 25 + Maven 3.10.3
@@ -18,7 +18,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 │   ├── graalvm-jdk25.sh            # Oracle GraalVM JDK 25 + Maven 3.10.3
 │   ├── jmeter.sh                   # Temurin JDK 25 + JMeter 5.6.3
 │   ├── godot.sh                    # Godot 编辑器 + Web/Windows 导出模板
-│   ├── unreal.sh                   # Unreal Engine 系统依赖 + 非 root 用户 ue4 + Blender + Emscripten SDK
+│   ├── unreal.sh                   # Unreal Engine 系统依赖 + 非 root 用户 ue4 + Blender + 免费中文字体 + Emscripten SDK
 │   ├── unreal-run.sh               # 以非 root 用户运行 UE 工具的包装脚本 (unreal-run)
 │   └── rust.sh                     # Rust 工具链 + cargo-xwin + cargo-packager + AppImage 工具
 ├── Dockerfile.jdk21                # gitea-runner-ubuntu-jdk21
@@ -34,18 +34,18 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 
 ## 镜像列表
 
-| 镜像名称                            | Dockerfile                 | 包含组件                                                                                                                                                                                                   | Runner 标签 (x86_64)                               | Runner 标签 (aarch64)                                                      |
-|-------------------------------------|----------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------|----------------------------------------------------------------------------|
+| 镜像名称                            | Dockerfile                 | 包含组件                                                                                                                                                                                                    | Runner 标签 (x86_64)                               | Runner 标签 (aarch64)                                                      |
+|-------------------------------------|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------|----------------------------------------------------------------------------|
 | `gitea-runner-ubuntu`               | `Dockerfile`               | Ubuntu 26.10 + Docker 28.5.2 + Gitea Runner 6.2.0 + Node.js 26.15.0 + Qwen Code + Python 3 + fonttools 4.69.1 + Noto Sans SC 字体 + Linux 编译工具链 (gcc/clang/cmake/ninja/GTK3) + Sculta 0.4.7 + 常用工具 | `ubuntu-latest,ubuntu-26.10`                       | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10`                               |
-| `gitea-runner-ubuntu-jdk21`         | `Dockerfile.jdk21`         | + Temurin JDK 21 + Maven 3.10.3                                                                                                                                                                            | `ubuntu-latest,ubuntu-26.10,ubuntu-jdk-21`         | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-jdk-21`         |
-| `gitea-runner-ubuntu-jdk25`         | `Dockerfile.jdk25`         | + Temurin JDK 25 + Maven 3.10.3                                                                                                                                                                            | `ubuntu-latest,ubuntu-26.10,ubuntu-jdk-25`         | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-jdk-25`         |
-| `gitea-runner-ubuntu-graalvm-jdk21` | `Dockerfile.graalvm-jdk21` | + GraalVM JDK 21 + Maven 3.10.3 + gcc/g++/zlib1g-dev (native-image)                                                                                                                                        | `ubuntu-latest,ubuntu-26.10,ubuntu-graalvm-jdk-21` | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-graalvm-jdk-21` |
-| `gitea-runner-ubuntu-graalvm-jdk25` | `Dockerfile.graalvm-jdk25` | + GraalVM JDK 25 + Maven 3.10.3 + gcc/g++/zlib1g-dev (native-image)                                                                                                                                        | `ubuntu-latest,ubuntu-26.10,ubuntu-graalvm-jdk-25` | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-graalvm-jdk-25` |
-| `gitea-runner-ubuntu-jmeter`        | `Dockerfile.jmeter`        | + Temurin JDK 25 + JMeter 5.6.3                                                                                                                                                                            | `ubuntu-latest,ubuntu-26.10,ubuntu-jmeter`         | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-jmeter`         |
-| `gitea-runner-ubuntu-flutter`       | `Dockerfile.flutter`       | + Flutter 3.50.3 + Android SDK (compileSdk 37.2, NDK 30, build-tools 37) + OpenJDK 21                                                                                                                      | `ubuntu-latest,ubuntu-26.10,ubuntu-flutter`        | 仅 x86_64                                                                  |
-| `gitea-runner-ubuntu-godot`         | `Dockerfile.godot`         | + Godot 4.8 编辑器 + Web/Windows 导出模板                                                                                                                                                                | `ubuntu-latest,ubuntu-26.10,ubuntu-godot`          | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-godot`          |
-| `gitea-runner-ubuntu-unreal`        | `Dockerfile.unreal`        | + Unreal Engine 5.9 系统依赖 + 非 root 用户 ue4 + Blender 5.3.1 + Emscripten SDK 6.0.10（Web 打包）+ `unreal-install` / `unreal-run`（引擎本体由 job 运行时提供）                                       | `ubuntu-latest,ubuntu-26.10,ubuntu-unreal`         | 仅 x86_64                                                                  |
-| `gitea-runner-ubuntu-rust`          | `Dockerfile.rust`          | + Rust 1.100.1 (rustfmt/clippy) + cargo-xwin 0.24.2 (MSVC 交叉编译) + cargo-packager 0.11.8 + GPUI 图形依赖 (X11/Wayland/EGL/fontconfig)                                                                   | `ubuntu-latest,ubuntu-26.10,ubuntu-rust`           | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-rust`           |
+| `gitea-runner-ubuntu-jdk21`         | `Dockerfile.jdk21`         | + Temurin JDK 21 + Maven 3.10.3                                                                                                                                                                             | `ubuntu-latest,ubuntu-26.10,ubuntu-jdk-21`         | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-jdk-21`         |
+| `gitea-runner-ubuntu-jdk25`         | `Dockerfile.jdk25`         | + Temurin JDK 25 + Maven 3.10.3                                                                                                                                                                             | `ubuntu-latest,ubuntu-26.10,ubuntu-jdk-25`         | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-jdk-25`         |
+| `gitea-runner-ubuntu-graalvm-jdk21` | `Dockerfile.graalvm-jdk21` | + GraalVM JDK 21 + Maven 3.10.3 + gcc/g++/zlib1g-dev (native-image)                                                                                                                                         | `ubuntu-latest,ubuntu-26.10,ubuntu-graalvm-jdk-21` | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-graalvm-jdk-21` |
+| `gitea-runner-ubuntu-graalvm-jdk25` | `Dockerfile.graalvm-jdk25` | + GraalVM JDK 25 + Maven 3.10.3 + gcc/g++/zlib1g-dev (native-image)                                                                                                                                         | `ubuntu-latest,ubuntu-26.10,ubuntu-graalvm-jdk-25` | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-graalvm-jdk-25` |
+| `gitea-runner-ubuntu-jmeter`        | `Dockerfile.jmeter`        | + Temurin JDK 25 + JMeter 5.6.3                                                                                                                                                                             | `ubuntu-latest,ubuntu-26.10,ubuntu-jmeter`         | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-jmeter`         |
+| `gitea-runner-ubuntu-flutter`       | `Dockerfile.flutter`       | + Flutter 3.50.3 + Android SDK (compileSdk 37.2, NDK 30, build-tools 37) + OpenJDK 21                                                                                                                       | `ubuntu-latest,ubuntu-26.10,ubuntu-flutter`        | 仅 x86_64                                                                  |
+| `gitea-runner-ubuntu-godot`         | `Dockerfile.godot`         | + Godot 4.8 编辑器 + Web/Windows 导出模板                                                                                                                                                                   | `ubuntu-latest,ubuntu-26.10,ubuntu-godot`          | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-godot`          |
+| `gitea-runner-ubuntu-unreal`        | `Dockerfile.unreal`        | + Unreal Engine 5.9 系统依赖 + 非 root 用户 ue4 + Blender 5.3.1 + Emscripten SDK 6.0.10（Web 打包）+ `unreal-install` / `unreal-run`（引擎本体由 job 运行时提供） + 免费中文字体 (Noto Sans/Serif SC)       | `ubuntu-latest,ubuntu-26.10,ubuntu-unreal`         | 仅 x86_64                                                                  |
+| `gitea-runner-ubuntu-rust`          | `Dockerfile.rust`          | + Rust 1.100.1 (rustfmt/clippy) + cargo-xwin 0.24.2 (MSVC 交叉编译) + cargo-packager 0.11.8 + GPUI 图形依赖 (X11/Wayland/EGL/fontconfig)                                                                    | `ubuntu-latest,ubuntu-26.10,ubuntu-rust`           | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-rust`           |
 
 > 扩展镜像在基础标签之上追加各自的功能标签，无需重复声明基础标签。
 > Runner 标签为 `GITEA_RUNNER_LABELS_DEFAULT` 的默认值，已按架构分列；flutter 与 unreal 扩展仅提供 x86_64 版本。
@@ -95,6 +95,13 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 >         -archivedirectory="$GITHUB_WORKSPACE/Build/Linux"
 >   - run: blender -b --python scripts/export_assets.py
 > ```
+
+> `unreal` 扩展额外预置免费中文字体供 UE 项目界面使用：在基础镜像的 Noto Sans SC
+> Regular 之上补齐 Noto Sans SC Medium/Bold 与 Noto Serif SC Regular/Bold，
+> 装在系统字体目录 `/usr/local/share/fonts/opentype/noto/` 并执行 `fc-cache -f`。
+> 版本分别由构建参数 `NOTO_CJK_VERSION`（默认 `Sans2.004`，与基础镜像一致）和
+> `NOTO_SERIF_CJK_VERSION`（默认 `Serif2.003`）控制，job 内可直接按字体族名或
+> 文件路径使用。
 
 > `rust` 扩展预装 Rust 1.100.1（rustfmt/clippy）、cargo-xwin 0.24.2 与 cargo-packager 0.11.8，
 > 并补齐 gpui-ce 在 Linux 上的 X11/Wayland/EGL/fontconfig 构建依赖；版本可分别用构建参数

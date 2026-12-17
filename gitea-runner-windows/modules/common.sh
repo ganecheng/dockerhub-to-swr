@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/.NET Framework 4.8 SDK/Emscripten SDK/Unreal Engine 工具链校验/Rust 安装
+# 共享安装函数库 (Git Bash 版)：Web 下载封装、Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/.NET Framework 4.8 SDK/Emscripten SDK/Unreal Engine 工具链校验/Unreal 免费中文字体/Rust 安装
 # 对应 Linux 版的 modules/common.sh
 # VS Build Tools 和 NuGet 已由基础镜像 (windows) 提供，无需在此安装
 
@@ -183,6 +183,56 @@ function install_noto_sans_sc_font() {
     /v 'Noto Sans SC Regular (OpenType)' /t REG_SZ /d NotoSansSC-Regular.otf /f > /dev/null
 
   echo ">>> Noto Sans SC installed (${file_size} bytes)"
+}
+
+# 安装 Unreal Engine 项目用的免费中文字体（Noto Sans SC Medium/Bold + Noto Serif SC Regular/Bold）
+# 基础镜像已预装 Noto Sans SC Regular，这里补齐多字重与宋体，供 UE 项目界面（Slate）使用
+# 参数: $1 - Noto Sans SC 版本号（noto-cjk tag，如 Sans2.004）
+#       $2 - Noto Serif SC 版本号（noto-cjk tag，如 Serif2.003）
+# 安装路径: C:\Windows\Fonts（与基础镜像 Noto Sans SC Regular 同目录）并注册系统字体
+function install_unreal_chinese_fonts() {
+  local sans_version=${1:?}
+  local serif_version=${2:?}
+  local fonts_dir=/c/Windows/Fonts
+  mkdir -p "$fonts_dir"
+
+  local entries=(
+    "NotoSansSC-Medium.otf|Sans|${sans_version}|Noto Sans SC Medium (OpenType)"
+    "NotoSansSC-Bold.otf|Sans|${sans_version}|Noto Sans SC Bold (OpenType)"
+    "NotoSerifSC-Regular.otf|Serif|${serif_version}|Noto Serif SC Regular (OpenType)"
+    "NotoSerifSC-Bold.otf|Serif|${serif_version}|Noto Serif SC Bold (OpenType)"
+  )
+
+  echo ">>> Installing Unreal Chinese fonts (Sans ${sans_version}, Serif ${serif_version})..."
+  local entry font_file family version registry_name font_path url file_size
+  for entry in "${entries[@]}"; do
+    IFS='|' read -r font_file family version registry_name <<< "$entry"
+    font_path="${fonts_dir}/${font_file}"
+    if [[ ! -s "$font_path" ]]; then
+      url="https://raw.githubusercontent.com/notofonts/noto-cjk/${version}/${family}/SubsetOTF/SC/${font_file}"
+      command curl -sSfL --connect-timeout 10 --max-time 600 --retry 3 --retry-all-errors \
+        "$url" -o "$font_path"
+    fi
+    file_size=$(wc -c < "$font_path")
+    if (( file_size < 1000000 )); then
+      echo "ERROR: ${font_file} download failed (size: ${file_size} bytes)" >&2
+      exit 1
+    fi
+
+    # 注册到系统字体表，供按字体名查找的 Windows 程序与 UE 使用
+    MSYS_NO_PATHCONV=1 reg add 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' \
+      /v "$registry_name" /t REG_SZ /d "$font_file" /f > /dev/null
+    MSYS_NO_PATHCONV=1 reg query 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts' \
+      /v "$registry_name" > /dev/null
+  done
+
+  # Noto Sans SC Regular 由基础镜像提供，这里只校验存在
+  if [[ ! -s "${fonts_dir}/NotoSansSC-Regular.otf" ]]; then
+    echo "ERROR: 基础镜像缺少 Noto Sans SC Regular: C:\\Windows\\Fonts\\NotoSansSC-Regular.otf" >&2
+    exit 1
+  fi
+
+  echo ">>> Unreal Chinese fonts installed: NotoSansSC (Regular/Medium/Bold), NotoSerifSC (Regular/Bold)"
 }
 
 # 安装 Gitea Runner

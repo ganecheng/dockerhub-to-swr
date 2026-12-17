@@ -9,6 +9,8 @@ FROM ${BASE_IMAGE}
 ARG UE_VERSION=5.9
 # 构建参数：Emscripten SDK 版本号（须与引擎 Wasm SDK 要求的 MainVersion 一致，供 HTML5/Web 打包使用）
 ARG EMSCRIPTEN_VERSION=6.0.10
+# 构建参数：Noto Serif SC 版本号（noto-cjk 仓库 Serif tag；Noto Sans SC 版本沿用基础镜像的 NOTO_CJK_VERSION）
+ARG NOTO_SERIF_CJK_VERSION=Serif2.003
 
 # UE_ROOT 为引擎安装目录：引擎本体受 EULA 与账号授权限制不预置在镜像中，
 # 由 job 内 unreal-install 从内部制品库下载 Installed Build，或运行容器时挂载到该目录
@@ -20,6 +22,7 @@ ARG EMSCRIPTEN_VERSION=6.0.10
 ENV UE_VERSION=${UE_VERSION} `
     UE_ROOT="C:\opt\unreal-engine" `
     EMSCRIPTEN_VERSION=${EMSCRIPTEN_VERSION} `
+    NOTO_SERIF_CJK_VERSION=${NOTO_SERIF_CJK_VERSION} `
     WASM_EMSDK_ROOT="C:\opt\emsdk" `
     EMSDK="C:\opt\emsdk" `
     UE-LocalDataCachePath="C:\cache\UnrealDDC"

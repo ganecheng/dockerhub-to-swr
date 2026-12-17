@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 共享安装函数库：架构检测、JDK/GraalVM/Maven/JMeter/Godot/Blender/Emscripten SDK/Unreal Engine/Rust 安装
+# 共享安装函数库：架构检测、JDK/GraalVM/Maven/JMeter/Godot/Blender/Emscripten SDK/Unreal Engine/免费中文字体/Rust 安装
 set -exuo pipefail
 
 # 封装 curl：统一超时和重试策略（与基础镜像 Dockerfile 一致）
@@ -376,6 +376,65 @@ function install_emsdk() {
   fi
 
   echo ">>> Emscripten SDK ${version} installed"
+}
+
+# 安装 Unreal Engine 项目用的免费中文字体（Noto Sans SC Medium/Bold + Noto Serif SC Regular/Bold）
+# 基础镜像已预装 Noto Sans SC Regular，这里补齐多字重与宋体，供 UE 项目界面（Slate）使用
+# 参数: $1 - Noto Sans SC 版本号（noto-cjk tag，如 Sans2.004）
+#       $2 - Noto Serif SC 版本号（noto-cjk tag，如 Serif2.003）
+# 安装路径: /usr/local/share/fonts/opentype/noto/
+function install_unreal_chinese_fonts() {
+  local sans_version=${1:?}
+  local serif_version=${2:?}
+  local font_dir=/usr/local/share/fonts/opentype/noto
+  install -d "$font_dir"
+
+  local entries=(
+    "NotoSansSC-Medium.otf|Sans|${sans_version}"
+    "NotoSansSC-Bold.otf|Sans|${sans_version}"
+    "NotoSerifSC-Regular.otf|Serif|${serif_version}"
+    "NotoSerifSC-Bold.otf|Serif|${serif_version}"
+  )
+
+  echo ">>> Installing Unreal Chinese fonts (Sans ${sans_version}, Serif ${serif_version})..."
+  local entry font_file family version url target file_size
+  for entry in "${entries[@]}"; do
+    IFS='|' read -r font_file family version <<< "$entry"
+    target="${font_dir}/${font_file}"
+    if [[ ! -s "$target" ]]; then
+      url="https://raw.githubusercontent.com/notofonts/noto-cjk/${version}/${family}/SubsetOTF/SC/${font_file}"
+      command curl -sSfL --connect-timeout 10 --max-time 600 --retry 3 --retry-all-errors \
+        "$url" -o "$target"
+    fi
+    file_size=$(wc -c < "$target")
+    if (( file_size < 1000000 )); then
+      echo "ERROR: ${font_file} download failed (size: ${file_size} bytes)" >&2
+      exit 1
+    fi
+  done
+
+  # Noto Sans SC Regular 由基础镜像提供，这里只校验存在
+  local regular="${font_dir}/NotoSansSC-Regular.otf"
+  if [[ ! -s "$regular" ]]; then
+    echo "ERROR: 基础镜像缺少 Noto Sans SC Regular: $regular" >&2
+    exit 1
+  fi
+
+  fc-cache -f > /dev/null
+  local required=(
+    NotoSansSC-Regular.otf
+    NotoSansSC-Medium.otf
+    NotoSansSC-Bold.otf
+    NotoSerifSC-Regular.otf
+    NotoSerifSC-Bold.otf
+  )
+  for font_file in "${required[@]}"; do
+    if ! fc-list : file | grep -Fq "${font_dir}/${font_file}"; then
+      echo "ERROR: fontconfig 未发现字体 ${font_file}" >&2
+      exit 1
+    fi
+  done
+  echo ">>> Unreal Chinese fonts installed: ${required[*]}"
 }
 
 # 创建运行 Unreal Engine 的非 root 用户（UBT 与引擎在 Linux 上拒绝以 root 运行）

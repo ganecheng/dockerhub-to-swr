@@ -26,11 +26,11 @@ gitea-runner-windows/               ← 基础镜像
 ├── run.sh                         # 容器入口脚本（Git Bash，Runner 注册、守护进程）
 ├── config.template.yaml            # Runner 配置文件模板（环境变量占位符）
 ├── modules/                        # 模块化安装脚本
-│   ├── common.sh                   # 共享函数库 (Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/.NET Framework 4.8 SDK/Emscripten SDK/Unreal Engine 工具链校验/Rust 安装)
+│   ├── common.sh                   # 共享函数库 (Node.js/Qwen Code CLI/fonttools/Noto Sans SC 字体/Gitea Runner/Flutter/7-Zip/Godot/.NET Framework 4.8 SDK/Emscripten SDK/Unreal Engine 工具链校验/Unreal 免费中文字体/Rust 安装)
 │   ├── setup.sh                    # 基础镜像安装脚本 (Node.js + Qwen Code + Sculta + fonttools + Noto Sans SC 字体 + Gitea Runner)
 │   ├── flutter.sh                  # Flutter SDK 安装模块
 │   ├── godot.sh                    # 7-Zip + Godot 编辑器与导出模板安装模块
-│   ├── unreal.sh                   # 7-Zip + .NET Framework 4.8 SDK + UE 5.9 工具链校验 + Emscripten SDK 安装模块
+│   ├── unreal.sh                   # 7-Zip + .NET Framework 4.8 SDK + UE 5.9 工具链校验 + 免费中文字体 + Emscripten SDK 安装模块
 │   └── rust.sh                     # Rust 工具链 + cargo-packager + NSIS 缓存安装模块
 ├── Dockerfile.flutter               # gitea-runner-windows-flutter
 ├── Dockerfile.godot                 # gitea-runner-windows-godot
@@ -41,13 +41,13 @@ gitea-runner-windows/               ← 基础镜像
 
 ## 镜像列表
 
-| 镜像名称                       | Dockerfile           | 包含组件                                                                                                                                                | Runner 标签                                   |
-|--------------------------------|----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
-| `gitea-runner-windows`         | `Dockerfile`         | windows 全部组件 + Node.js 26.15.0 + Qwen Code + Python 3 (Chocolatey) + fonttools 4.69.1 + Noto Sans SC 字体 + Sculta 0.4.7 (WASM) + Gitea Runner 6.2.0 | `windows-latest,windows-2022`                 |
-| `gitea-runner-windows-flutter` | `Dockerfile.flutter` | + Flutter 3.50.3 (仅 Windows 桌面)                                                                                                                      | `windows-latest,windows-2022,windows-flutter` |
-| `gitea-runner-windows-godot`   | `Dockerfile.godot`   | + 7-Zip + Godot 4.8 (Windows 桌面 + Web 导出模板)                                                                                                     | `windows-latest,windows-2022,windows-godot`   |
-| `gitea-runner-windows-unreal`  | `Dockerfile.unreal`  | + 7-Zip + .NET Framework 4.8 SDK + UE 5.9 工具链校验 + Emscripten SDK 6.0.10（Web 打包）+ `unreal-install`（引擎本体由 job 运行时提供）                   | `windows-latest,windows-2022,windows-unreal`  |
-| `gitea-runner-windows-rust`    | `Dockerfile.rust`    | + Rust 1.100.1 (rustfmt/clippy) + cargo-packager 0.11.8 + NSIS 3.09 缓存 + vcvars64 环境                                                                | `windows-latest,windows-2022,windows-rust`    |
+| 镜像名称                       | Dockerfile           | 包含组件                                                                                                                                                                    | Runner 标签                                   |
+|--------------------------------|----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
+| `gitea-runner-windows`         | `Dockerfile`         | windows 全部组件 + Node.js 26.15.0 + Qwen Code + Python 3 (Chocolatey) + fonttools 4.69.1 + Noto Sans SC 字体 + Sculta 0.4.7 (WASM) + Gitea Runner 6.2.0                    | `windows-latest,windows-2022`                 |
+| `gitea-runner-windows-flutter` | `Dockerfile.flutter` | + Flutter 3.50.3 (仅 Windows 桌面)                                                                                                                                          | `windows-latest,windows-2022,windows-flutter` |
+| `gitea-runner-windows-godot`   | `Dockerfile.godot`   | + 7-Zip + Godot 4.8 (Windows 桌面 + Web 导出模板)                                                                                                                           | `windows-latest,windows-2022,windows-godot`   |
+| `gitea-runner-windows-unreal`  | `Dockerfile.unreal`  | + 7-Zip + .NET Framework 4.8 SDK + UE 5.9 工具链校验 + Emscripten SDK 6.0.10（Web 打包）+ `unreal-install`（引擎本体由 job 运行时提供） + 免费中文字体 (Noto Sans/Serif SC) | `windows-latest,windows-2022,windows-unreal`  |
+| `gitea-runner-windows-rust`    | `Dockerfile.rust`    | + Rust 1.100.1 (rustfmt/clippy) + cargo-packager 0.11.8 + NSIS 3.09 缓存 + vcvars64 环境                                                                                    | `windows-latest,windows-2022,windows-rust`    |
 
 > windows 已包含：Windows Server Core ltsc2025 + VS Build Tools 2022 (MSVC v143, Windows SDK, CMake) + Git for
 > Windows（Chocolatey 最新版，含 Git Bash）+ NuGet + PowerShell 7
@@ -89,6 +89,12 @@ gitea-runner-windows/               ← 基础镜像
 >       UE_INSTALLED_BUILD_URL: ${{ secrets.UE_59_WINDOWS_URL }}
 >   - run: '& "$env:UE_ROOT\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun -project="$env:GITHUB_WORKSPACE\MyGame.uproject" -noP4 -platform=Win64 -clientconfig=Shipping -cook -allmaps -build -stage -pak -archive -archivedirectory="$env:GITHUB_WORKSPACE\Build\Windows"'
 > ```
+
+> `unreal` 扩展额外预置免费中文字体供 UE 项目界面使用：在基础镜像的 Noto Sans SC
+> Regular 之上补齐 Noto Sans SC Medium/Bold 与 Noto Serif SC Regular/Bold，安装到
+> `C:\Windows\Fonts\` 并注册为系统字体。Noto Serif SC 版本由构建参数
+> `NOTO_SERIF_CJK_VERSION`（默认 `Serif2.003`）控制，Noto Sans SC 沿用基础镜像的
+> `NOTO_CJK_VERSION`；job 内可直接按字体族名或文件路径使用。
 
 > `rust` 扩展预装 Rust 1.100.1（rustfmt/clippy）、CMake + Ninja、cargo-packager 0.11.8 与 NSIS 3.09 缓存，
 > 并把 `vcvars64` 的 MSVC 环境（`PATH`/`INCLUDE`/`LIB` 等）写入机器级变量；版本可分别用
