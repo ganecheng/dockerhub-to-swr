@@ -3,13 +3,13 @@
 # 基于 windows（Windows Server Core + VS Build Tools + Git + NuGet）追加 Node.js + Qwen Code + Gitea Runner
 FROM ghcr.io/ganecheng/windows:20261211_150119-x86_64
 
-ENV GITEA_RUNNER_VERSION=6.2.0 `
-    NODE_VERSION=26.15.0 `
-    QWEN_CODE_VERSION=0.30.2 `
+ENV GITEA_RUNNER_VERSION=6.2.1 `
+    NODE_VERSION=26.15.1 `
+    QWEN_CODE_VERSION=0.30.6 `
     SCULTA_VERSION=0.4.7 `
     FONTTOOLS_VERSION=4.69.1 `
     NOTO_CJK_VERSION=Sans2.004 `
-    GH_VERSION=2.107.0 `
+    GH_VERSION=2.108.0 `
     TEA_VERSION=0.16.0
 
 # 安装目录
