@@ -11,7 +11,7 @@
 | 组件                           | 版本                             | MAJOR 最新版本                   | MINOR 最新版本                   | PATCH 最新版本                   | 查询地址                                                                         | 引用文件                                                                                                                                                                                          | 说明                                                                           |
 |--------------------------------|----------------------------------|----------------------------------|----------------------------------|----------------------------------|----------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
 | Ubuntu (stonking)              | `stonking-20261117.1`            | `stonking-20261117.1` (已是最新) | `stonking-20261117.1` (已是最新) | `stonking-20261117.1` (已是最新) | https://github.com/docker-library/official-images/blob/master/library/ubuntu     | `ubuntu/Dockerfile`                                                                                                                                                                               | Ubuntu 26.10 基础镜像                                                          |
-| pytorch/pytorch                | `2.15.0-cuda13.4-cudnn9-runtime` | `2.16.0`                         | `2.15.0` (已是最新)              | `2.15.0` (已是最新)              | https://github.com/pytorch/pytorch/releases                                      | `pytorch/Dockerfile`                                                                                                                                                                              | PyTorch 官方运行时基础镜像 (Ubuntu 24.04 + Python 3.12 + torch/CUDA 13.4 预装) |
+| pytorch/pytorch                | `2.16.0-cuda13.4-cudnn9-runtime` | `2.16.0` (已是最新)              | `2.16.0` (已是最新)              | `2.16.0` (已是最新)              | https://github.com/pytorch/pytorch/releases                                      | `pytorch/Dockerfile`                                                                                                                                                                              | PyTorch 官方运行时基础镜像 (Ubuntu 24.04 + Python 3.12 + torch/CUDA 13.4 预装) |
 | 自建 windows-base-image        | `20261209_211105`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/windows-base-image | `windows/Dockerfile`                                                                                                                                                                              | Windows Server Core + VS Build Tools 构建基础镜像（独立仓库）                  |
 | 自建 Ubuntu 镜像               | `20261211_150105`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/ubuntu             | `k3s/Dockerfile`, `dumbproxy/Dockerfile`, `mirrorproxy/Dockerfile`, `download_file/Dockerfile`, `gitea-runner-ubuntu/Dockerfile`, `ttyd/Dockerfile`, `audio-cpp/Dockerfile`, `unbound/Dockerfile` | 基于 `ubuntu/Dockerfile` 构建的内部镜像 (x86_64 / aarch64 双架构)              |
 | 自建 Windows 镜像              | `20261211_150119`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/windows            | `gitea-runner-windows/Dockerfile` (`Dockerfile.flutter` / `Dockerfile.godot` / `Dockerfile.unreal` / `Dockerfile.rust` 经 `BASE_IMAGE` 继承)                                                      | 基于 `windows/Dockerfile` 构建的内部镜像                                       |
@@ -44,12 +44,12 @@
 
 | 组件              | 版本      | MAJOR 最新版本       | MINOR 最新版本       | PATCH 最新版本       | 查询地址                                        | 引用文件                                                                                                                                               | 说明                                                                                                          |
 |-------------------|-----------|----------------------|----------------------|----------------------|-------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
-| Gitea Runner      | `6.2.0`   | `6.2.1`              | `6.2.1`              | `6.2.1`              | https://gitea.com/gitea/runner/releases         | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | CI/CD Runner                                                                                                  |
-| Node.js           | `26.15.0` | `26.15.1`            | `26.15.1`            | `26.15.1`            | https://nodejs.org/dist/index.json              | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | JavaScript 运行时                                                                                             |
-| Qwen Code         | `0.30.2`  | `0.30.6`             | `0.30.6`             | `0.30.6`             | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 终端 AI 编码助手                                                                                              |
-| kubectl           | `1.37.4`  | `1.38.0`             | `1.37.4` (已是最新)  | `1.37.4` (已是最新)  | https://dl.k8s.io/release/stable.txt            | `gitea-runner-ubuntu/Dockerfile`                                                                                                                       | Kubernetes 命令行工具                                                                                         |
+| Gitea Runner      | `6.2.1`   | `6.2.1` (已是最新)   | `6.2.1` (已是最新)   | `6.2.1` (已是最新)   | https://gitea.com/gitea/runner/releases         | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | CI/CD Runner                                                                                                  |
+| Node.js           | `26.15.1` | `26.15.1` (已是最新) | `26.15.1` (已是最新) | `26.15.1` (已是最新) | https://nodejs.org/dist/index.json              | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | JavaScript 运行时                                                                                             |
+| Qwen Code         | `0.30.6`  | `0.30.6` (已是最新)  | `0.30.6` (已是最新)  | `0.30.6` (已是最新)  | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 终端 AI 编码助手                                                                                              |
+| kubectl           | `1.38.0`  | `1.38.0` (已是最新)  | `1.38.0` (已是最新)  | `1.38.0` (已是最新)  | https://dl.k8s.io/release/stable.txt            | `gitea-runner-ubuntu/Dockerfile`                                                                                                                       | Kubernetes 命令行工具                                                                                         |
 | Helm              | `4.3.3`   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | https://github.com/helm/helm/releases           | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                                                                                                     | Kubernetes 包管理器                                                                                           |
-| GitHub CLI        | `2.107.0` | `2.108.0`            | `2.108.0`            | `2.108.0`            | https://github.com/cli/cli/releases             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | GitHub 命令行工具                                                                                             |
+| GitHub CLI        | `2.108.0` | `2.108.0` (已是最新) | `2.108.0` (已是最新) | `2.108.0` (已是最新) | https://github.com/cli/cli/releases             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | GitHub 命令行工具                                                                                             |
 | Gitea CLI         | `0.16.0`  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | https://gitea.com/gitea/tea/releases            | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | Gitea 命令行工具                                                                                              |
 | Sculta (原 Forma) | `0.4.7`   | `0.4.7` (已是最新)   | `0.4.7` (已是最新)   | `0.4.7` (已是最新)   | https://github.com/wrong-nebula/sculta/releases | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 纯 Rust 无头 3D 建模 CLI（原 Forma；Windows 经 npm 包 sculta-3d 的 WASM 实现）                                |
 | fonttools         | `4.69.1`  | `4.69.1` (已是最新)  | `4.69.1` (已是最新)  | `4.69.1` (已是最新)  | https://pypi.org/project/fonttools/             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 中文字体子集化工具（Web 构建预装）                                                                            |
@@ -143,9 +143,9 @@
 | 组件            | 版本                    | MAJOR 最新版本      | MINOR 最新版本      | PATCH 最新版本      | 查询地址                                  | 引用文件                                     | 说明                                |
 |-----------------|-------------------------|---------------------|---------------------|---------------------|-------------------------------------------|----------------------------------------------|-------------------------------------|
 | Python 3        | apt 默认最新            | -                   | -                   | -                   | -                                         | `ubuntu/Dockerfile`, `pytorch/os_init.sh`    | Python 运行时                       |
-| PyTorch         | `2.15.0` (基础镜像内置) | `2.16.0`            | `2.15.0` (已是最新) | `2.15.0` (已是最新) | https://pypi.org/project/torch/           | `pytorch/Dockerfile`                         | 深度学习框架 (pytorch 官方镜像预装) |
+| PyTorch         | `2.16.0` (基础镜像内置) | `2.16.0` (已是最新) | `2.16.0` (已是最新) | `2.16.0` (已是最新) | https://pypi.org/project/torch/           | `pytorch/Dockerfile`                         | 深度学习框架 (pytorch 官方镜像预装) |
 | torchvision     | `0.29.*` (基础镜像内置) | `0.29.2` (已是最新) | `0.29.2` (已是最新) | `0.29.2` (已是最新) | https://pypi.org/project/torchvision/     | `pytorch/Dockerfile`                         | 计算机视觉库 (pytorch 官方镜像预装) |
-| torchcodec      | `0.17.*`                | `1.0.0`             | `0.17.0` (已是最新) | `0.17.0` (已是最新) | https://pypi.org/project/torchcodec/      | `pytorch/install_pytorch.sh`                 | 视频编解码库 (cu132 wheel)          |
+| torchcodec      | `1.0.*`                 | `1.0.0` (已是最新)  | `1.0.0` (已是最新)  | `1.0.0` (已是最新)  | https://pypi.org/project/torchcodec/      | `pytorch/install_pytorch.sh`                 | 视频编解码库 (cu134 wheel)          |
 | torchaudio      | `2.11.*` (基础镜像内置) | `2.11.1` (已是最新) | `2.11.1` (已是最新) | `2.11.1` (已是最新) | https://pypi.org/project/torchaudio/      | `pytorch/Dockerfile`                         | 音频处理库 (pytorch 官方镜像预装)   |
 | uv              | latest (`-U`)           | -                   | -                   | -                   | https://pypi.org/project/uv/              | `pytorch/os_init.sh`                         | Python 包管理器                     |
 | huggingface-hub | latest (`[cli,hf_xet]`) | -                   | -                   | -                   | https://pypi.org/project/huggingface-hub/ | `pytorch/os_init.sh`                         | HuggingFace 模型下载工具            |
@@ -215,7 +215,7 @@
 |---------------|--------------------------------------|---------------------------------|-----------------------|----------------------------|
 | `ubuntu.yml`  | `gsc-hub/ubuntu:<ts>-x86_64/aarch64` | 官方 Ubuntu 26.10               | Gitea 触发 周五 15:00 | `auto/update-ubuntu-base`  |
 | `windows.yml` | `gsc-hub/windows:<ts>-x86_64`        | 自建 windows-base-image         | Gitea 触发 周五 15:00 | `auto/update-windows-base` |
-| `pytorch.yml` | `gsc-hub/pytorch:<ts>-x86_64`        | pytorch/pytorch 2.15.0-cuda13.4 | Gitea 触发 周五 15:00 | `auto/update-pytorch-base` |
+| `pytorch.yml` | `gsc-hub/pytorch:<ts>-x86_64`        | pytorch/pytorch 2.16.0-cuda13.4 | Gitea 触发 周五 15:00 | `auto/update-pytorch-base` |
 
 ### Phase 2 - 依赖 Phase 1（合并 Phase 1 自动创建的 PR 后触发）
 
@@ -258,33 +258,29 @@
 - 标注为 "已是最新" 表示当前版本即为该版本线的最新版本。
 - 「版本」列为代码库当前锁定的值，三个「最新版本」列为上游对应版本线的最新 GA；
   两者不一致的行需手动修改对应 Dockerfile 的 `FROM` / `ARG` / `ENV` 才能升级，
-  版本号不会自动跟进。Docker CE、k3s、kubectl、pytorch/pytorch、Android SDK
+  版本号不会自动跟进。Docker CE、k3s、Android SDK
   Platform 36/35、build-tools 36/35、NDK 28、CMake 的当前版本已是所在版本线
   最新，但上游已有更新的版本线（见 MAJOR 列）。
 - 当前锁定版本落后于所在版本线最新发布的组件：MirrorProxy（`v1.7.2-ext11`
   → 上游 `v1.8.4`，1.7 线为 `v1.7.3`）、Android Command-line Tools
   （`16111833` 即 23.0 → `17093898` 即 24.0）、
-  cargo-xwin（`0.24.2` → `0.25.0`）、Gitea Runner（`6.2.0` → `6.2.1`）、
-  Node.js（`26.15.0` → `26.15.1`）、Qwen Code（`0.30.2` → `0.30.6`）、
-  GitHub CLI（`2.107.0` → `2.108.0`）、Emscripten SDK（`6.0.10` →
+  cargo-xwin（`0.24.2` → `0.25.0`）、Emscripten SDK（`6.0.10` →
   同线 `6.0.13`，新线 `7.0.5`，被动跟随 UE 5.9 Wasm SDK 要求）。
-- 其余组件与上游最新 GA 一致：audio.cpp `v0.9.8`、ComfyUI `v0.49.0`、
-  Gitea CLI `0.16.0`、Helm `4.3.3`、Sculta `0.4.7`、Flutter `3.50.3`、
-  Apache Maven `3.10.3`、fonttools `4.69.1`、cargo-packager `0.11.8`、
-  JMeter `5.6.3`、dumbproxy `1.52.5`、ttyd `1.7.7`、Rust `1.100.1`、
-  Godot `4.8`、Unreal Engine `5.9`、Blender `5.3.1` 等；GitHub Actions
+- 其余组件与上游最新 GA 一致：pytorch/pytorch `2.16.0`、audio.cpp `v0.9.8`、
+  ComfyUI `v0.49.0`、Gitea Runner `6.2.1`、Gitea CLI `0.16.0`、Node.js `26.15.1`、
+  Qwen Code `0.30.6`、kubectl `1.38.0`、Helm `4.3.3`、GitHub CLI `2.108.0`、
+  Sculta `0.4.7`、Flutter `3.50.3`、Apache Maven `3.10.3`、fonttools `4.69.1`、
+  cargo-packager `0.11.8`、JMeter `5.6.3`、dumbproxy `1.52.5`、ttyd `1.7.7`、
+  Rust `1.100.1`、Godot `4.8`、Unreal Engine `5.9`、Blender `5.3.1` 等；GitHub Actions
   均使用主版本浮标签。
-- `torchcodec` `0.17.*` 以通配补丁位锁定，构建时自动取该版本线最新补丁；
-  上游已发布 `1.0.0`（cu132 / cu134 索引均已提供该版本），跨版本线升级需手动修改
+- `torchcodec` `1.0.*` 以通配补丁位锁定，构建时自动取该版本线最新补丁；
+  上游目前 `1.0.0`（cu134 索引已提供 `1.0.0+cu134`），跨版本线升级需手动修改
   `install_pytorch.sh` 的版本约束。`torch` / `torchvision` / `torchaudio`
   由 `pytorch/pytorch` 基镜像提供，跟随基镜像 tag 变更。
-- `pytorch/pytorch` 上游已于 2026-12-17 发布 PyTorch `2.16.0`，Docker Hub 官方
-  运行时镜像尚未上线 `2.16.0` 标签，当前基础镜像仍锁定
-  `2.15.0-cuda13.4-cudnn9-runtime`（2.15 线最新）；同一 torch 版本另有
-  `2.15.0-cuda13.2-cudnn9-runtime` 变体，已预装 torch、torchvision、
+- `pytorch/pytorch` 官方运行时镜像已上线 `2.16.0-cuda13.4-cudnn9-runtime`，
+  当前基础镜像锁定该 tag（`2.16.0` 版本线最新）；已预装 torch、torchvision、
   torchaudio（均为 `+cu134` 构建），脚本不再重复安装；`install_pytorch.sh` 只从
-  `cu132` 索引补装 torchcodec（`cu134` 索引仅发布 `1.0.0`，无 `0.17.*`），因此
-  只有 torchcodec 的 CUDA 小版本与 torch 不同，加载不受影响。「版本」列按镜像
+  `cu134` 索引补装 torchcodec（`1.0.*`），与基镜像 CUDA 13.4 对齐。「版本」列按镜像
   tag 记录，版本线比较以 torch 版本为准。
 - torchaudio 2.11 的 `_check_cuda_version()` 只比较 CUDA 主版本，基镜像与
   torchaudio 又同为 cu134；旧版为规避 cu130 / cu132 不匹配而注释该检查的兼容
@@ -296,7 +292,7 @@
   正式版 `3.10.3`；该版本已发布到 Maven Central 与 dlcdn，当前已锁定 `3.10.3`，
   与上游 GA 一致。
 - Node.js 上游 `27.0.0` 目前只有 alpha 版本，按 GA 口径不计入，MAJOR 列取最新
-  LTS `26.15.1`（当前已锁定 `26.15.0`，落后一个补丁版本）。
+  LTS `26.15.1`（当前已锁定 `26.15.1`）。
 - Android NDK 上游 `31.0.16996043`（r31）目前只在 channel-1（预览）通道，
   按 GA 口径不计入，MAJOR 列继续取稳定通道最新的 r30（`30.0.16248370`）。
 - Godot 版本由构建参数 `GODOT_VERSION` 指定（当前 `4.8`），须与工程内的
