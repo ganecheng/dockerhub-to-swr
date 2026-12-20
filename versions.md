@@ -2,7 +2,7 @@
 
 > 本文件统计本仓库中所有 Dockerfile、GitHub Actions workflow 和 shell 脚本引用的开源组件版本号。
 >
-> 最后更新：2026-12-18
+> 最后更新：2026-12-20
 
 ---
 
@@ -13,9 +13,9 @@
 | Ubuntu (stonking)              | `stonking-20261117.1`            | `stonking-20261117.1` (已是最新) | `stonking-20261117.1` (已是最新) | `stonking-20261117.1` (已是最新) | https://github.com/docker-library/official-images/blob/master/library/ubuntu     | `ubuntu/Dockerfile`                                                                                                                                                                               | Ubuntu 26.10 基础镜像                                                          |
 | pytorch/pytorch                | `2.16.0-cuda13.4-cudnn9-runtime` | `2.16.0` (已是最新)              | `2.16.0` (已是最新)              | `2.16.0` (已是最新)              | https://github.com/pytorch/pytorch/releases                                      | `pytorch/Dockerfile`                                                                                                                                                                              | PyTorch 官方运行时基础镜像 (Ubuntu 24.04 + Python 3.12 + torch/CUDA 13.4 预装) |
 | 自建 windows-base-image        | `20261209_211105`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/windows-base-image | `windows/Dockerfile`                                                                                                                                                                              | Windows Server Core + VS Build Tools 构建基础镜像（独立仓库）                  |
-| 自建 Ubuntu 镜像               | `20261211_150105`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/ubuntu             | `k3s/Dockerfile`, `dumbproxy/Dockerfile`, `mirrorproxy/Dockerfile`, `download_file/Dockerfile`, `gitea-runner-ubuntu/Dockerfile`, `ttyd/Dockerfile`, `audio-cpp/Dockerfile`, `unbound/Dockerfile` | 基于 `ubuntu/Dockerfile` 构建的内部镜像 (x86_64 / aarch64 双架构)              |
-| 自建 Windows 镜像              | `20261211_150119`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/windows            | `gitea-runner-windows/Dockerfile` (`Dockerfile.flutter` / `Dockerfile.godot` / `Dockerfile.unreal` / `Dockerfile.rust` 经 `BASE_IMAGE` 继承)                                                      | 基于 `windows/Dockerfile` 构建的内部镜像                                       |
-| 自建 PyTorch 镜像              | `20261211_150132`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/pytorch            | `comfyui/Dockerfile`                                                                                                                                                                              | 基于 `pytorch/Dockerfile` 构建的内部镜像                                       |
+| 自建 Ubuntu 镜像               | `20261218_150046`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/ubuntu             | `k3s/Dockerfile`, `dumbproxy/Dockerfile`, `mirrorproxy/Dockerfile`, `download_file/Dockerfile`, `gitea-runner-ubuntu/Dockerfile`, `ttyd/Dockerfile`, `audio-cpp/Dockerfile`, `unbound/Dockerfile` | 基于 `ubuntu/Dockerfile` 构建的内部镜像 (x86_64 / aarch64 双架构)              |
+| 自建 Windows 镜像              | `20261218_150111`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/windows            | `gitea-runner-windows/Dockerfile` (`Dockerfile.flutter` / `Dockerfile.godot` / `Dockerfile.unreal` / `Dockerfile.rust` 经 `BASE_IMAGE` 继承)                                                      | 基于 `windows/Dockerfile` 构建的内部镜像                                       |
+| 自建 PyTorch 镜像              | `20261218_150107`                | -                                | -                                | -                                | https://github.com/users/ganecheng/packages/container/package/pytorch            | `comfyui/Dockerfile`                                                                                                                                                                              | 基于 `pytorch/Dockerfile` 构建的内部镜像                                       |
 
 ---
 
@@ -46,7 +46,7 @@
 |-------------------|-----------|----------------------|----------------------|----------------------|-------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
 | Gitea Runner      | `6.2.1`   | `6.2.1` (已是最新)   | `6.2.1` (已是最新)   | `6.2.1` (已是最新)   | https://gitea.com/gitea/runner/releases         | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | CI/CD Runner                                                                                                  |
 | Node.js           | `26.15.1` | `26.15.1` (已是最新) | `26.15.1` (已是最新) | `26.15.1` (已是最新) | https://nodejs.org/dist/index.json              | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | JavaScript 运行时                                                                                             |
-| Qwen Code         | `0.30.6`  | `0.30.6` (已是最新)  | `0.30.6` (已是最新)  | `0.30.6` (已是最新)  | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 终端 AI 编码助手                                                                                              |
+| Qwen Code         | `0.30.6`  | `0.30.8`             | `0.30.8`             | `0.30.8`             | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 终端 AI 编码助手                                                                                              |
 | kubectl           | `1.38.0`  | `1.38.0` (已是最新)  | `1.38.0` (已是最新)  | `1.38.0` (已是最新)  | https://dl.k8s.io/release/stable.txt            | `gitea-runner-ubuntu/Dockerfile`                                                                                                                       | Kubernetes 命令行工具                                                                                         |
 | Helm              | `4.3.3`   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | https://github.com/helm/helm/releases           | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                                                                                                     | Kubernetes 包管理器                                                                                           |
 | GitHub CLI        | `2.108.0` | `2.108.0` (已是最新) | `2.108.0` (已是最新) | `2.108.0` (已是最新) | https://github.com/cli/cli/releases             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | GitHub 命令行工具                                                                                             |
@@ -100,7 +100,7 @@
 | Android Build Tools 35     | `35.0.0` / `35.0.1`    | `37.0.0`                   | `35.0.1` (已是最新)        | `35.0.1` (已是最新)        | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | Android 构建工具                                |
 | Android NDK 30             | `30.0.16248370`        | `30.0.16248370` (已是最新) | `30.0.16248370` (已是最新) | `30.0.16248370` (已是最新) | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | Android NDK r30                                 |
 | Android NDK 28             | `28.2.13676358`        | `30.0.16248370` (r30)      | `28.2.13676358` (已是最新) | `28.2.13676358` (已是最新) | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | Android NDK r28                                 |
-| Android CMake              | `3.22.1`               | `4.1.2`                    | `3.31.6`                   | `3.22.1` (已是最新)        | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | Android NDK 内置 CMake                          |
+| Android CMake              | `3.22.1`               | `4.4.5`                    | `3.31.6`                   | `3.22.1` (已是最新)        | https://dl.google.com/android/repository/repository2-3.xml                        | `gitea-runner-ubuntu/Dockerfile.flutter`                                                                                       | Android NDK 内置 CMake                          |
 
 ---
 
@@ -201,7 +201,7 @@
 ## 13. 镜像构建依赖与触发顺序 (Phase)
 
 > 下游 Dockerfile 通过 timestamp tag 硬编码引用上游镜像
-> （如 `20261211_150105`）。
+> （如 `20261218_150046`）。
 > Phase 1 构建成功后会自动创建 PR 更新下游 Dockerfile 的 FROM tag（分支 `auto/update-*-base`）。
 > 两个 Phase 的 GitHub `schedule` 已移除（定时队列拥堵导致触发不准时），
 > 改由 gsc-config 仓库的 Gitea 工作流
@@ -263,16 +263,16 @@
   最新，但上游已有更新的版本线（见 MAJOR 列）。
 - 当前锁定版本落后于所在版本线最新发布的组件：MirrorProxy（`v1.7.2-ext11`
   → 上游 `v1.8.4`，1.7 线为 `v1.7.3`）、Android Command-line Tools
-  （`16111833` 即 23.0 → `17093898` 即 24.0）、
-  cargo-xwin（`0.24.2` → `0.25.0`）、Emscripten SDK（`6.0.10` →
-  同线 `6.0.13`，新线 `7.0.5`，被动跟随 UE 5.9 Wasm SDK 要求）。
+  （`16111833` 即 23.0 → `17093898` 即 24.0）、Qwen Code（`0.30.6` →
+  `0.30.8`）、cargo-xwin（`0.24.2` → `0.25.0`）、Emscripten SDK
+  （`6.0.10` → 同线 `6.0.13`，新线 `7.0.5`，被动跟随 UE 5.9 Wasm SDK 要求）。
 - 其余组件与上游最新 GA 一致：pytorch/pytorch `2.16.0`、audio.cpp `v0.9.8`、
   ComfyUI `v0.49.0`、Gitea Runner `6.2.1`、Gitea CLI `0.16.0`、Node.js `26.15.1`、
-  Qwen Code `0.30.6`、kubectl `1.38.0`、Helm `4.3.3`、GitHub CLI `2.108.0`、
-  Sculta `0.4.7`、Flutter `3.50.3`、Apache Maven `3.10.3`、fonttools `4.69.1`、
+  kubectl `1.38.0`、Helm `4.3.3`、GitHub CLI `2.108.0`、Sculta `0.4.7`、
+  Flutter `3.50.3`、Apache Maven `3.10.3`、fonttools `4.69.1`、
   cargo-packager `0.11.8`、JMeter `5.6.3`、dumbproxy `1.52.5`、ttyd `1.7.7`、
-  Rust `1.100.1`、Godot `4.8`、Unreal Engine `5.9`、Blender `5.3.1` 等；GitHub Actions
-  均使用主版本浮标签。
+  Rust `1.100.1`、Godot `4.8`、Unreal Engine `5.9`、Blender `5.3.1` 等；
+  GitHub Actions 均使用主版本浮标签。
 - `torchcodec` `1.0.*` 以通配补丁位锁定，构建时自动取该版本线最新补丁；
   上游目前 `1.0.0`（cu134 索引已提供 `1.0.0+cu134`），跨版本线升级需手动修改
   `install_pytorch.sh` 的版本约束。`torch` / `torchvision` / `torchaudio`
@@ -335,8 +335,8 @@
   会触发「mis-hashed files」回源重下，无法直连 GitHub 的 runner 因
   超时报 os error 10060 失败。Linux 侧 AppImage 工具使用上游
   `continuous` / `apprun-old` 滚动产物，无固定版本号。
-- 自建基础镜像的引用 tag 已同步为 `20261211_150105`（ubuntu）、
-  `20261211_150132`（pytorch）与 `20261211_150119`（windows），与各下游
+- 自建基础镜像的引用 tag 已同步为 `20261218_150046`（ubuntu）、
+  `20261218_150107`（pytorch）与 `20261218_150111`（windows），与各下游
   Dockerfile 的 `FROM` 保持一致；下次 Phase 1 构建后由自动 PR 更新。
 - Windows 基础镜像已拆分为独立仓库 `ganecheng/windows-base-image`
   （`20261209_211105`，提供 Windows Server Core ltsc2025 + VS Build Tools 2022 +
