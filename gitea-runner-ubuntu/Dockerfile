@@ -11,7 +11,7 @@ ARG DOCKER_VERSION=28.5.2
 # 构建参数：Node.js 版本号
 ARG NODE_VERSION=26.15.1
 # 构建参数：Qwen Code 版本号
-ARG QWEN_CODE_VERSION=0.30.6
+ARG QWEN_CODE_VERSION=0.30.9
 # 构建参数：kubectl 版本号
 ARG KUBECTL_VERSION=1.38.0
 # 构建参数：Helm 版本号
