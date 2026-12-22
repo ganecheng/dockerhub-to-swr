@@ -46,7 +46,7 @@
 |-------------------|-----------|----------------------|----------------------|----------------------|-------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
 | Gitea Runner      | `6.2.1`   | `6.2.1` (已是最新)   | `6.2.1` (已是最新)   | `6.2.1` (已是最新)   | https://gitea.com/gitea/runner/releases         | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | CI/CD Runner                                                                                                  |
 | Node.js           | `26.15.1` | `26.15.1` (已是最新) | `26.15.1` (已是最新) | `26.15.1` (已是最新) | https://nodejs.org/dist/index.json              | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | JavaScript 运行时                                                                                             |
-| Qwen Code         | `0.30.6`  | `0.30.9`             | `0.30.9`             | `0.30.9`             | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 终端 AI 编码助手                                                                                              |
+| Qwen Code         | `0.30.9`  | `0.30.9` (已是最新)  | `0.30.9` (已是最新)  | `0.30.9` (已是最新)  | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 终端 AI 编码助手                                                                                              |
 | kubectl           | `1.38.0`  | `1.38.0` (已是最新)  | `1.38.0` (已是最新)  | `1.38.0` (已是最新)  | https://dl.k8s.io/release/stable.txt            | `gitea-runner-ubuntu/Dockerfile`                                                                                                                       | Kubernetes 命令行工具                                                                                         |
 | Helm              | `4.3.3`   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | https://github.com/helm/helm/releases           | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                                                                                                     | Kubernetes 包管理器                                                                                           |
 | GitHub CLI        | `2.108.0` | `2.108.0` (已是最新) | `2.108.0` (已是最新) | `2.108.0` (已是最新) | https://github.com/cli/cli/releases             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | GitHub 命令行工具                                                                                             |
@@ -263,12 +263,11 @@
   最新，但上游已有更新的版本线（见 MAJOR 列）。
 - 当前锁定版本落后于所在版本线最新发布的组件：MirrorProxy（`v1.7.2-ext11`
   → 上游 `v1.8.4`，1.7 线为 `v1.7.3`）、Android Command-line Tools
-  （`16111833` 即 23.0 → `17093898` 即 24.0）、Qwen Code（`0.30.6` →
-  `0.30.9`）、cargo-xwin（`0.24.2` → `0.25.0`）、Emscripten SDK
+  （`16111833` 即 23.0 → `17093898` 即 24.0）、cargo-xwin（`0.24.2` → `0.25.0`）、Emscripten SDK
   （`6.0.10` → 同线 `6.0.13`，新线 `7.0.5`，被动跟随 UE 5.9 Wasm SDK 要求）。
 - 其余组件与上游最新 GA 一致：pytorch/pytorch `2.16.0`、audio.cpp `v0.9.8`、
   ComfyUI `v0.49.0`、Gitea Runner `6.2.1`、Gitea CLI `0.16.0`、Node.js `26.15.1`、
-  kubectl `1.38.0`、Helm `4.3.3`、GitHub CLI `2.108.0`、Sculta `0.4.7`、
+  Qwen Code `0.30.9`、kubectl `1.38.0`、Helm `4.3.3`、GitHub CLI `2.108.0`、Sculta `0.4.7`、
   Flutter `3.50.3`、Apache Maven `3.10.3`、fonttools `4.69.1`、
   cargo-packager `0.11.8`、JMeter `5.6.3`、dumbproxy `1.52.5`、ttyd `1.7.7`、
   Rust `1.100.1`、Godot `4.8`、Unreal Engine `5.9`、Blender `5.3.1` 等；
