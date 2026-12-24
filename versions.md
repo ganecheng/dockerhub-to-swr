@@ -2,7 +2,7 @@
 
 > 本文件统计本仓库中所有 Dockerfile、GitHub Actions workflow 和 shell 脚本引用的开源组件版本号。
 >
-> 最后更新：2026-12-23
+> 最后更新：2026-12-25
 
 ---
 
@@ -31,7 +31,7 @@
 | skopeo           | apt 默认最新    | -                   | -                          | -                          | -                                                       | `ubuntu/Dockerfile`                                                                                                    | 镜像同步工具                                                    |
 | yq               | apt 默认最新    | -                   | -                          | -                          | -                                                       | `ubuntu/Dockerfile`                                                                                                    | YAML 处理工具                                                   |
 | Linux 编译工具链 | apt 默认最新    | -                   | -                          | -                          | -                                                       | `gitea-runner-ubuntu/Dockerfile`                                                                                       | build-essential/clang/cmake/ninja-build/pkg-config/libgtk-3-dev |
-| dumbproxy        | `1.52.5`        | `1.52.5` (已是最新) | `1.52.5` (已是最新)        | `1.52.5` (已是最新)        | https://github.com/SenseUnit/dumbproxy/releases         | `dumbproxy/Dockerfile`                                                                                                 | 轻量 HTTP 代理                                                  |
+| dumbproxy        | `1.52.5`        | `1.52.6`            | `1.52.6`                   | `1.52.6`                   | https://github.com/SenseUnit/dumbproxy/releases         | `dumbproxy/Dockerfile`                                                                                                 | 轻量 HTTP 代理                                                  |
 | MirrorProxy      | `1.7.2-ext11`   | `1.8.5`             | `1.7.3`                    | `1.7.3`                    | https://github.com/inbjo/MirrorProxy/releases           | `mirrorproxy/Dockerfile`                                                                                               | 自部署镜像代理平台 (自建修复版，基于上游 1.7.2)                 |
 | ttyd             | `1.7.7`         | `1.7.7` (已是最新)  | `1.7.7` (已是最新)         | `1.7.7` (已是最新)         | https://github.com/tsl0922/ttyd/releases                | `ttyd/Dockerfile`                                                                                                      | Web 终端共享工具                                                |
 | audio.cpp        | `v0.9.9`        | `v0.9.9` (已是最新) | `v0.9.9` (已是最新)        | `v0.9.9` (已是最新)        | https://github.com/0xShug0/audio.cpp/releases           | `audio-cpp/Dockerfile`                                                                                                 | 语音 AI 推理服务 (Vulkan 预编译二进制)                          |
@@ -46,12 +46,12 @@
 |-------------------|-----------|----------------------|----------------------|----------------------|-------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
 | Gitea Runner      | `6.2.1`   | `6.2.1` (已是最新)   | `6.2.1` (已是最新)   | `6.2.1` (已是最新)   | https://gitea.com/gitea/runner/releases         | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | CI/CD Runner                                                                                                  |
 | Node.js           | `26.15.1` | `26.15.1` (已是最新) | `26.15.1` (已是最新) | `26.15.1` (已是最新) | https://nodejs.org/dist/index.json              | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | JavaScript 运行时                                                                                             |
-| Qwen Code         | `0.31.0`  | `0.31.0` (已是最新)   | `0.31.0` (已是最新)   | `0.31.0` (已是最新)   | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 终端 AI 编码助手                                                                                              |
+| Qwen Code         | `0.31.0`  | `0.31.1`             | `0.31.1`             | `0.31.1`             | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 终端 AI 编码助手                                                                                              |
 | kubectl           | `1.38.0`  | `1.38.0` (已是最新)  | `1.38.0` (已是最新)  | `1.38.0` (已是最新)  | https://dl.k8s.io/release/stable.txt            | `gitea-runner-ubuntu/Dockerfile`                                                                                                                       | Kubernetes 命令行工具                                                                                         |
 | Helm              | `4.3.3`   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | https://github.com/helm/helm/releases           | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                                                                                                     | Kubernetes 包管理器                                                                                           |
 | GitHub CLI        | `2.108.0` | `2.108.0` (已是最新) | `2.108.0` (已是最新) | `2.108.0` (已是最新) | https://github.com/cli/cli/releases             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | GitHub 命令行工具                                                                                             |
 | Gitea CLI         | `0.16.0`  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | https://gitea.com/gitea/tea/releases            | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | Gitea 命令行工具                                                                                              |
-| Sculta (原 Forma) | `0.4.7`   | `0.4.7` (已是最新)   | `0.4.7` (已是最新)   | `0.4.7` (已是最新)   | https://github.com/wrong-nebula/sculta/releases | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 纯 Rust 无头 3D 建模 CLI（原 Forma；Windows 经 npm 包 sculta-3d 的 WASM 实现）                                |
+| Sculta (原 Forma) | `0.4.7`   | `0.5.0`              | `0.4.7` (已是最新)   | `0.4.7` (已是最新)   | https://github.com/wrong-nebula/sculta/releases | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 纯 Rust 无头 3D 建模 CLI（原 Forma；Windows 经 npm 包 sculta-3d 的 WASM 实现）                                |
 | fonttools         | `4.69.1`  | `4.69.1` (已是最新)  | `4.69.1` (已是最新)  | `4.69.1` (已是最新)  | https://pypi.org/project/fonttools/             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 中文字体子集化工具（Web 构建预装）                                                                            |
 | Noto Sans SC      | `2.004`   | -                    | -                    | -                    | https://github.com/notofonts/noto-cjk/tags      | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`, `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-windows/Dockerfile.unreal` | noto-cjk `Sans2.004` 的 SC 子集源字体（OTF，约 8 MB/字重；基础镜像预装 Regular，unreal 扩展补充 Medium/Bold） |
 | Noto Serif SC     | `2.003`   | -                    | -                    | -                    | https://github.com/notofonts/noto-cjk/tags      | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-windows/Dockerfile.unreal`                                                                      | noto-cjk `Serif2.003` 的 SC 子集宋体源字体（OTF，约 12 MB/字重；unreal 扩展预装 Regular/Bold）                |
@@ -62,7 +62,7 @@
 
 | 组件                       | 版本                              | MAJOR 最新版本               | MINOR 最新版本               | PATCH 最新版本               | 查询地址                                                                           | 引用文件                                                                                                                                                             | 说明                                                                         |
 |----------------------------|-----------------------------------|------------------------------|------------------------------|------------------------------|------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------|
-| Rust                       | `1.100.1`                         | `1.100.1` (已是最新)         | `1.100.1` (已是最新)         | `1.100.1` (已是最新)         | https://static.rust-lang.org/dist/                                                 | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-windows/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-windows/modules/rust.sh`         | Rust 工具链                                                                  |
+| Rust                       | `1.100.1`                         | `1.101.0`                    | `1.101.0`                    | `1.100.1` (已是最新)         | https://static.rust-lang.org/dist/                                                 | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-windows/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-windows/modules/rust.sh`         | Rust 工具链                                                                  |
 | cargo-packager             | `0.11.8`                          | `0.11.8` (已是最新)          | `0.11.8` (已是最新)          | `0.11.8` (已是最新)          | https://crates.io/crates/cargo-packager                                            | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-windows/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-windows/modules/rust.sh`         | Windows/Linux 打包工具                                                       |
 | cargo-xwin                 | `0.24.2`                          | `0.25.0`                     | `0.24.2` (已是最新)          | `0.24.2` (已是最新)          | https://crates.io/crates/cargo-xwin                                                | `gitea-runner-ubuntu/Dockerfile.rust`, `gitea-runner-ubuntu/modules/rust.sh`, `gitea-runner-ubuntu/modules/common.sh`                                                | MSVC 目标交叉编译工具（构建 Windows .exe，CRT/SDK 预取，lld/7z 由 apt 提供） |
 | NSIS                       | `3.9`                             | -                            | -                            | -                            | https://crates.io/crates/cargo-packager                                            | `gitea-runner-windows/modules/common.sh`                                                                                                                             | Windows 安装包制作工具（被动跟随 cargo-packager 钉定版本，禁止单独升级）     |
@@ -161,7 +161,7 @@
 
 | 项目    | 仓库                | Commit    | MAJOR 最新版本       | MINOR 最新版本       | PATCH 最新版本       | 查询地址                                      | 引用文件          | 说明              |
 |---------|---------------------|-----------|----------------------|----------------------|----------------------|-----------------------------------------------|-------------------|-------------------|
-| ComfyUI | `Comfy-Org/ComfyUI` | `v0.49.0` | `v0.49.0` (已是最新) | `v0.49.0` (已是最新) | `v0.49.0` (已是最新) | https://github.com/Comfy-Org/ComfyUI/releases | `comfyui/code.sh` | AI 图像生成工作流 |
+| ComfyUI | `Comfy-Org/ComfyUI` | `v0.49.0` | `v0.50.0`            | `v0.49.0` (已是最新) | `v0.49.0` (已是最新) | https://github.com/Comfy-Org/ComfyUI/releases | `comfyui/code.sh` | AI 图像生成工作流 |
 
 ---
 
@@ -263,14 +263,17 @@
   最新，但上游已有更新的版本线（见 MAJOR 列）。
 - 当前锁定版本落后于上游最新 GA 的组件：MirrorProxy（`v1.7.2-ext11`
   → 上游 `v1.8.5`，1.7 线为 `v1.7.3`）、Android Command-line Tools
-  （`16111833` 即 23.0 → `17093898` 即 24.0）、cargo-xwin（`0.24.2` → `0.25.0`）、Emscripten SDK
-  （`6.0.10` → 同线 `6.0.13`，新线 `7.0.5`，被动跟随 UE 5.9 Wasm SDK 要求）。
+  （`16111833` 即 23.0 → `17093898` 即 24.0）、cargo-xwin（`0.24.2`
+  → `0.25.0`）、Emscripten SDK（`6.0.10` → 同线 `6.0.13`，新线 `7.0.5`，
+  被动跟随 UE 5.9 Wasm SDK 要求）、dumbproxy（`1.52.5` → `1.52.6`）、
+  Qwen Code（`0.31.0` → `0.31.1`）、Sculta（`0.4.7` → `0.5.0`）、
+  ComfyUI（`v0.49.0` → `v0.50.0`）、Rust（`1.100.1` → `1.101.0`）。
 - 其余组件与上游最新 GA 一致：pytorch/pytorch `2.16.0`、audio.cpp `v0.9.9`、
-  ComfyUI `v0.49.0`、Gitea Runner `6.2.1`、Gitea CLI `0.16.0`、Node.js `26.15.1`、
-  Qwen Code `0.31.0`、kubectl `1.38.0`、Helm `4.3.3`、GitHub CLI `2.108.0`、Sculta `0.4.7`、
+  Gitea Runner `6.2.1`、Gitea CLI `0.16.0`、Node.js `26.15.1`、
+  kubectl `1.38.0`、Helm `4.3.3`、GitHub CLI `2.108.0`、
   Flutter `3.50.4`、Apache Maven `3.10.3`、fonttools `4.69.1`、
-  cargo-packager `0.11.8`、JMeter `5.6.3`、dumbproxy `1.52.5`、ttyd `1.7.7`、
-  Rust `1.100.1`、Godot `4.8`、Unreal Engine `5.9`、Blender `5.3.1` 等；
+  cargo-packager `0.11.8`、JMeter `5.6.3`、ttyd `1.7.7`、
+  Godot `4.8`、Unreal Engine `5.9`、Blender `5.3.1` 等；
   GitHub Actions 均使用主版本浮标签。
 - `torchcodec` `1.0.*` 以通配补丁位锁定，构建时自动取该版本线最新补丁；
   上游目前 `1.0.0`（cu134 索引已提供 `1.0.0+cu134`），跨版本线升级需手动修改
@@ -322,12 +325,15 @@
   `v0.9.9`（已是最新），升级需手动修改 `APP_VERSION`。
 - Sculta 自 `0.4.7` 起由 Forma 更名而来，上游仓库、发布资产与 npm 包同步改为
   `sculta` / `sculta-3d`；镜像构建参数也由 `FORMA_VERSION` 改为 `SCULTA_VERSION`。
+  上游已发布 `0.5.0`，当前仍锁定 `0.4.7`，升级需同步修改 Ubuntu 与 Windows 的
+  `SCULTA_VERSION` 构建参数。
 - `MirrorProxy` 上游仓库为 `inbjo/MirrorProxy`，自建修复版标签
   `v1.7.2-ext11`（基于上游 `v1.7.2`）用于修正上游原版问题；版本线比较仍按
   上游 `1.7.2` 计。上游 `1.7` 线最新为 `1.7.3`，并已发布 `1.8.5`
   （MAJOR 列），自建修复版尚未跟进。
-- Rust 扩展镜像的 Rust 工具链已更新到 `1.100.1`（上游 stable 最新，
-  2026-12-01 由 `1.96.0` 升级）；cargo-packager 预置 NSIS 缓存所用的
+- Rust 扩展镜像的 Rust 工具链当前锁定 `1.100.1`（2026-12-01 由 `1.96.0`
+  升级），上游 stable 已发布 `1.101.0`，升级需手动修改 `RUST_VERSION`；
+  cargo-packager 预置 NSIS 缓存所用的
   NSIS 与 nsis_tauri_utils 版本写死在其源码常量里（0.11.8 钉 NSIS
   `3.9` + `nsis_tauri_utils` `0.2.1`），缓存必须与之一致。这两个组件
   被动跟随 cargo-packager，不主动跟踪上游，versions.md 三列「最新版本」
@@ -345,4 +351,6 @@
   该独立仓库不在本仓库版本清单的自动更新范围内，升级需先在独立仓库重新构建，
   再手动更新 `windows/Dockerfile` 的 `FROM` tag。
 - AI 模型项目通过 git commit hash 或 tag 锁定代码版本，具体依赖（如 `requirements.txt`）在构建时从上游仓库动态拉取。
+  ComfyUI 当前锁定 `v0.49.0`，上游已发布 `v0.50.0`，升级需修改
+  `comfyui/code.sh` 的 `git checkout` 目标。
 - 本仓库不存在 `requirements.txt`、`package.json`、`pom.xml`、`go.mod` 等传统依赖声明文件。
