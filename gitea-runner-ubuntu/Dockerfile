@@ -21,7 +21,7 @@ ARG GH_VERSION=2.108.0
 # 构建参数：Gitea CLI (tea) 版本号
 ARG TEA_VERSION=0.16.0
 # 构建参数：Sculta 版本号（原 Forma，纯 Rust 无头 3D 建模 CLI，面向 AI agent）
-ARG SCULTA_VERSION=0.4.7
+ARG SCULTA_VERSION=0.5.0
 # 构建参数：fonttools 版本号（中文字体子集化工具）
 ARG FONTTOOLS_VERSION=4.69.1
 # 构建参数：Noto Sans SC 源字体版本号（noto-cjk 仓库 tag）
