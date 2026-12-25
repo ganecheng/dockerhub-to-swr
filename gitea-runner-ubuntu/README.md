@@ -45,7 +45,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 | `gitea-runner-ubuntu-flutter`       | `Dockerfile.flutter`       | + Flutter 3.50.4 + Android SDK (compileSdk 37.2, NDK 30, build-tools 37) + OpenJDK 21                                                                                                                       | `ubuntu-latest,ubuntu-26.10,ubuntu-flutter`        | 仅 x86_64                                                                  |
 | `gitea-runner-ubuntu-godot`         | `Dockerfile.godot`         | + Godot 4.8 编辑器 + Web/Windows 导出模板                                                                                                                                                                   | `ubuntu-latest,ubuntu-26.10,ubuntu-godot`          | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-godot`          |
 | `gitea-runner-ubuntu-unreal`        | `Dockerfile.unreal`        | + Unreal Engine 5.9 系统依赖 + 非 root 用户 ue4 + Blender 5.3.1 + Emscripten SDK 6.0.10（Web 打包）+ `unreal-install` / `unreal-run`（引擎本体由 job 运行时提供） + 免费中文字体 (Noto Sans/Serif SC)       | `ubuntu-latest,ubuntu-26.10,ubuntu-unreal`         | 仅 x86_64                                                                  |
-| `gitea-runner-ubuntu-rust`          | `Dockerfile.rust`          | + Rust 1.100.1 (rustfmt/clippy) + cargo-xwin 0.24.2 (MSVC 交叉编译) + cargo-packager 0.11.8 + GPUI 图形依赖 (X11/Wayland/EGL/fontconfig)                                                                    | `ubuntu-latest,ubuntu-26.10,ubuntu-rust`           | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-rust`           |
+| `gitea-runner-ubuntu-rust`          | `Dockerfile.rust`          | + Rust 1.101.0 (rustfmt/clippy) + cargo-xwin 0.24.2 (MSVC 交叉编译) + cargo-packager 0.11.8 + GPUI 图形依赖 (X11/Wayland/EGL/fontconfig)                                                                    | `ubuntu-latest,ubuntu-26.10,ubuntu-rust`           | `ubuntu-aarch64-latest,ubuntu-aarch64-26.10,ubuntu-aarch64-rust`           |
 
 > 扩展镜像在基础标签之上追加各自的功能标签，无需重复声明基础标签。
 > Runner 标签为 `GITEA_RUNNER_LABELS_DEFAULT` 的默认值，已按架构分列；flutter 与 unreal 扩展仅提供 x86_64 版本。
@@ -103,7 +103,7 @@ gitea-runner-ubuntu/                ← 基础镜像 (Dockerfile)
 > `NOTO_SERIF_CJK_VERSION`（默认 `Serif2.003`）控制，job 内可直接按字体族名或
 > 文件路径使用。
 
-> `rust` 扩展预装 Rust 1.100.1（rustfmt/clippy）、cargo-xwin 0.24.2 与 cargo-packager 0.11.8，
+> `rust` 扩展预装 Rust 1.101.0（rustfmt/clippy）、cargo-xwin 0.24.2 与 cargo-packager 0.11.8，
 > 并补齐 gpui-ce 在 Linux 上的 X11/Wayland/EGL/fontconfig 构建依赖；版本可分别用构建参数
 > `RUST_VERSION`、`CARGO_XWIN_VERSION`、`CARGO_PACKAGER_VERSION` 覆盖。cargo-xwin 已预装
 > `x86_64-pc-windows-msvc` 与 `aarch64-pc-windows-msvc` 两个目标的 std，配套 `clang-cl`

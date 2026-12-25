@@ -5,7 +5,7 @@ FROM ${BASE_IMAGE}
 ARG ARCH_SUFFIX
 
 # 构建参数：Rust 工具链版本（与项目的 rust-toolchain.toml 对齐）
-ARG RUST_VERSION=1.100.1
+ARG RUST_VERSION=1.101.0
 # 构建参数：cargo-packager 版本（与项目打包脚本中的固定版本对齐）
 ARG CARGO_PACKAGER_VERSION=0.11.8
 # 构建参数：cargo-xwin 版本（MSVC 目标交叉编译，用于构建 Windows .exe）

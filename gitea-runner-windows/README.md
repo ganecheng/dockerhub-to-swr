@@ -47,7 +47,7 @@ gitea-runner-windows/               ← 基础镜像
 | `gitea-runner-windows-flutter` | `Dockerfile.flutter` | + Flutter 3.50.4 (仅 Windows 桌面)                                                                                                                                          | `windows-latest,windows-2022,windows-flutter` |
 | `gitea-runner-windows-godot`   | `Dockerfile.godot`   | + 7-Zip + Godot 4.8 (Windows 桌面 + Web 导出模板)                                                                                                                           | `windows-latest,windows-2022,windows-godot`   |
 | `gitea-runner-windows-unreal`  | `Dockerfile.unreal`  | + 7-Zip + .NET Framework 4.8 SDK + UE 5.9 工具链校验 + Emscripten SDK 6.0.10（Web 打包）+ `unreal-install`（引擎本体由 job 运行时提供） + 免费中文字体 (Noto Sans/Serif SC) | `windows-latest,windows-2022,windows-unreal`  |
-| `gitea-runner-windows-rust`    | `Dockerfile.rust`    | + Rust 1.100.1 (rustfmt/clippy) + cargo-packager 0.11.8 + NSIS 3.09 缓存 + vcvars64 环境                                                                                    | `windows-latest,windows-2022,windows-rust`    |
+| `gitea-runner-windows-rust`    | `Dockerfile.rust`    | + Rust 1.101.0 (rustfmt/clippy) + cargo-packager 0.11.8 + NSIS 3.09 缓存 + vcvars64 环境                                                                                    | `windows-latest,windows-2022,windows-rust`    |
 
 > windows 已包含：Windows Server Core ltsc2025 + VS Build Tools 2022 (MSVC v143, Windows SDK, CMake) + Git for
 > Windows（Chocolatey 最新版，含 Git Bash）+ NuGet + PowerShell 7
@@ -96,7 +96,7 @@ gitea-runner-windows/               ← 基础镜像
 > `NOTO_SERIF_CJK_VERSION`（默认 `Serif2.003`）控制，Noto Sans SC 沿用基础镜像的
 > `NOTO_CJK_VERSION`；job 内可直接按字体族名或文件路径使用。
 
-> `rust` 扩展预装 Rust 1.100.1（rustfmt/clippy）、CMake + Ninja、cargo-packager 0.11.8 与 NSIS 3.09 缓存，
+> `rust` 扩展预装 Rust 1.101.0（rustfmt/clippy）、CMake + Ninja、cargo-packager 0.11.8 与 NSIS 3.09 缓存，
 > 并把 `vcvars64` 的 MSVC 环境（`PATH`/`INCLUDE`/`LIB` 等）写入机器级变量；版本可分别用
 > 构建参数 `RUST_VERSION`、`CARGO_PACKAGER_VERSION` 覆盖。NSIS 缓存位于
 > `%LOCALAPPDATA%\.cargo-packager\NSIS`，job 内首次 `cargo packager` 不再访问 GitHub。
