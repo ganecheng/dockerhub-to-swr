@@ -1,7 +1,7 @@
 # escape=`
 
 # 基于 windows（Windows Server Core + VS Build Tools + Git + NuGet）追加 Node.js + Qwen Code + Gitea Runner
-FROM ghcr.io/ganecheng/windows:20261218_150111-x86_64
+FROM ghcr.io/ganecheng/windows:20261225_150130-x86_64
 
 ENV GITEA_RUNNER_VERSION=6.2.1 `
     NODE_VERSION=26.15.1 `
