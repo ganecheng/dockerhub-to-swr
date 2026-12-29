@@ -2,7 +2,7 @@
 
 > 本文件统计本仓库中所有 Dockerfile、GitHub Actions workflow 和 shell 脚本引用的开源组件版本号。
 >
-> 最后更新：2026-12-28
+> 最后更新：2026-12-30
 
 ---
 
@@ -46,12 +46,12 @@
 |-------------------|-----------|----------------------|----------------------|----------------------|-------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
 | Gitea Runner      | `6.2.1`   | `6.2.1` (已是最新)   | `6.2.1` (已是最新)   | `6.2.1` (已是最新)   | https://gitea.com/gitea/runner/releases         | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | CI/CD Runner                                                                                                  |
 | Node.js           | `26.15.1` | `26.15.1` (已是最新) | `26.15.1` (已是最新) | `26.15.1` (已是最新) | https://nodejs.org/dist/index.json              | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | JavaScript 运行时                                                                                             |
-| Qwen Code         | `0.31.1`  | `0.32.0`             | `0.31.1` (已是最新)  | `0.31.1` (已是最新)  | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 终端 AI 编码助手                                                                                              |
+| Qwen Code         | `0.31.1`  | `0.34.0`             | `0.31.1` (已是最新)  | `0.31.1` (已是最新)  | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 终端 AI 编码助手                                                                                              |
 | kubectl           | `1.38.0`  | `1.38.0` (已是最新)  | `1.38.0` (已是最新)  | `1.38.0` (已是最新)  | https://dl.k8s.io/release/stable.txt            | `gitea-runner-ubuntu/Dockerfile`                                                                                                                       | Kubernetes 命令行工具                                                                                         |
 | Helm              | `4.3.3`   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | https://github.com/helm/helm/releases           | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                                                                                                     | Kubernetes 包管理器                                                                                           |
 | GitHub CLI        | `2.108.0` | `2.108.0` (已是最新) | `2.108.0` (已是最新) | `2.108.0` (已是最新) | https://github.com/cli/cli/releases             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | GitHub 命令行工具                                                                                             |
 | Gitea CLI         | `0.16.0`  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | `0.16.0` (已是最新)  | https://gitea.com/gitea/tea/releases            | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | Gitea 命令行工具                                                                                              |
-| Sculta (原 Forma) | `0.5.0`   | `0.5.1`              | `0.5.1`              | `0.5.1`              | https://github.com/wrong-nebula/sculta/releases | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 纯 Rust 无头 3D 建模 CLI（原 Forma；Windows 经 npm 包 sculta-3d 的 WASM 实现）                                |
+| Sculta (原 Forma) | `0.5.0`   | `0.6.0`              | `0.5.1`              | `0.5.1`              | https://github.com/wrong-nebula/sculta/releases | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 纯 Rust 无头 3D 建模 CLI（原 Forma；Windows 经 npm 包 sculta-3d 的 WASM 实现）                                |
 | fonttools         | `4.69.1`  | `4.69.1` (已是最新)  | `4.69.1` (已是最新)  | `4.69.1` (已是最新)  | https://pypi.org/project/fonttools/             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 中文字体子集化工具（Web 构建预装）                                                                            |
 | Noto Sans SC      | `2.004`   | -                    | -                    | -                    | https://github.com/notofonts/noto-cjk/tags      | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`, `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-windows/Dockerfile.unreal` | noto-cjk `Sans2.004` 的 SC 子集源字体（OTF，约 8 MB/字重；基础镜像预装 Regular，unreal 扩展补充 Medium/Bold） |
 | Noto Serif SC     | `2.003`   | -                    | -                    | -                    | https://github.com/notofonts/noto-cjk/tags      | `gitea-runner-ubuntu/Dockerfile.unreal`, `gitea-runner-windows/Dockerfile.unreal`                                                                      | noto-cjk `Serif2.003` 的 SC 子集宋体源字体（OTF，约 12 MB/字重；unreal 扩展预装 Regular/Bold）                |
@@ -264,8 +264,8 @@
 - 当前锁定版本落后于上游最新 GA 的组件：MirrorProxy（`v1.7.2-ext11`
   → 上游 `v1.8.5`，1.7 线为 `v1.7.3`）、Android Command-line Tools
   （`16111833` 即 23.0 → `17093898` 即 24.0）、cargo-xwin（`0.24.2`
-  → `0.25.0`）、Qwen Code（`0.31.1` → `0.32.0`）、Sculta（`0.5.0`
-  → `0.5.1`）、Emscripten SDK（`6.0.10` → 同线 `6.0.13`，新线 `7.0.5`，
+  → `0.25.0`）、Qwen Code（`0.31.1` → `0.34.0`）、Sculta（`0.5.0`
+  → `0.6.0`）、Emscripten SDK（`6.0.10` → 同线 `6.0.13`，新线 `7.0.5`，
   被动跟随 UE 5.9 Wasm SDK 要求）。
 - 其余组件与上游最新 GA 一致：pytorch/pytorch `2.16.0`、audio.cpp `v0.9.9`、
   Gitea Runner `6.2.1`、Gitea CLI `0.16.0`、Node.js `26.15.1`、
@@ -321,14 +321,15 @@
   无上游版本可查（可在镜像内用 `apt-cache policy <包名>` 验证实际安装版本）。
 - `audio.cpp` 另有模型变体 tag（如 `v0.9.2-drama3-base-small`）与应用版本同源，
   不计入版本线比较；「版本」列按 Dockerfile 中锁定的应用版本记录，当前锁定
-  `v0.9.9`（已是最新），升级需手动修改 `APP_VERSION`。
+  `v0.9.9`（已是最新；上游 `v0.9.10-preview` 为预览版，按 GA 口径不计入），
+  升级需手动修改 `APP_VERSION`。
 - Sculta 自 `0.4.7` 起由 Forma 更名而来，上游仓库、发布资产与 npm 包同步改为
   `sculta` / `sculta-3d`；镜像构建参数也由 `FORMA_VERSION` 改为 `SCULTA_VERSION`。
-  当前锁定 `0.5.0`（2026-12-25 由 `0.4.7` 升级），上游最新 GA 为 `0.5.1`
-  （2026-12-25 发布），升级需同步修改 Ubuntu 与 Windows 的
+  当前锁定 `0.5.0`（2026-12-25 由 `0.4.7` 升级），上游最新 GA 为 `0.6.0`
+  （2026-12-28 发布），升级需同步修改 Ubuntu 与 Windows 的
   `SCULTA_VERSION` 构建参数。
-- Qwen Code 当前锁定 `0.31.1`（2026-12-24 发布），上游最新 GA 为 `0.32.0`
-  （2026-12-26 发布），升级需同步修改 Ubuntu 与 Windows 的 `QWEN_CODE_VERSION`。
+- Qwen Code 当前锁定 `0.31.1`（2026-12-24 发布），上游最新 GA 为 `0.34.0`
+  （2026-12-29 发布），升级需同步修改 Ubuntu 与 Windows 的 `QWEN_CODE_VERSION`。
 - `MirrorProxy` 上游仓库为 `inbjo/MirrorProxy`，自建修复版标签
   `v1.7.2-ext11`（基于上游 `v1.7.2`）用于修正上游原版问题；版本线比较仍按
   上游 `1.7.2` 计。上游 `1.7` 线最新为 `1.7.3`，并已发布 `1.8.5`
