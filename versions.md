@@ -2,7 +2,7 @@
 
 > 本文件统计本仓库中所有 Dockerfile、GitHub Actions workflow 和 shell 脚本引用的开源组件版本号。
 >
-> 最后更新：2026-12-30
+> 最后更新：2027-01-01
 
 ---
 
@@ -46,7 +46,7 @@
 |-------------------|-----------|----------------------|----------------------|----------------------|-------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
 | Gitea Runner      | `6.2.1`   | `6.2.1` (已是最新)   | `6.2.1` (已是最新)   | `6.2.1` (已是最新)   | https://gitea.com/gitea/runner/releases         | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | CI/CD Runner                                                                                                  |
 | Node.js           | `26.15.1` | `26.15.1` (已是最新) | `26.15.1` (已是最新) | `26.15.1` (已是最新) | https://nodejs.org/dist/index.json              | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | JavaScript 运行时                                                                                             |
-| Qwen Code         | `0.31.1`  | `0.34.0`             | `0.31.1` (已是最新)  | `0.31.1` (已是最新)  | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 终端 AI 编码助手                                                                                              |
+| Qwen Code         | `0.31.1`  | `0.35.1`             | `0.31.1` (已是最新)  | `0.31.1` (已是最新)  | https://registry.npmjs.org/@qwen-code/qwen-code | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | 终端 AI 编码助手                                                                                              |
 | kubectl           | `1.38.0`  | `1.38.0` (已是最新)  | `1.38.0` (已是最新)  | `1.38.0` (已是最新)  | https://dl.k8s.io/release/stable.txt            | `gitea-runner-ubuntu/Dockerfile`                                                                                                                       | Kubernetes 命令行工具                                                                                         |
 | Helm              | `4.3.3`   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | `4.3.3` (已是最新)   | https://github.com/helm/helm/releases           | `gitea-runner-ubuntu/Dockerfile`, `k3s/Dockerfile`                                                                                                     | Kubernetes 包管理器                                                                                           |
 | GitHub CLI        | `2.108.0` | `2.108.0` (已是最新) | `2.108.0` (已是最新) | `2.108.0` (已是最新) | https://github.com/cli/cli/releases             | `gitea-runner-ubuntu/Dockerfile`, `gitea-runner-windows/Dockerfile`                                                                                    | GitHub 命令行工具                                                                                             |
@@ -264,7 +264,7 @@
 - 当前锁定版本落后于上游最新 GA 的组件：MirrorProxy（`v1.7.2-ext11`
   → 上游 `v1.8.5`，1.7 线为 `v1.7.3`）、Android Command-line Tools
   （`16111833` 即 23.0 → `17093898` 即 24.0）、cargo-xwin（`0.24.2`
-  → `0.25.0`）、Qwen Code（`0.31.1` → `0.34.0`）、Sculta（`0.5.0`
+  → `0.25.0`）、Qwen Code（`0.31.1` → `0.35.1`）、Sculta（`0.5.0`
   → `0.6.0`）、Emscripten SDK（`6.0.10` → 同线 `6.0.13`，新线 `7.0.5`，
   被动跟随 UE 5.9 Wasm SDK 要求）。
 - 其余组件与上游最新 GA 一致：pytorch/pytorch `2.16.0`、audio.cpp `v0.9.9`、
@@ -328,8 +328,8 @@
   当前锁定 `0.5.0`（2026-12-25 由 `0.4.7` 升级），上游最新 GA 为 `0.6.0`
   （2026-12-28 发布），升级需同步修改 Ubuntu 与 Windows 的
   `SCULTA_VERSION` 构建参数。
-- Qwen Code 当前锁定 `0.31.1`（2026-12-24 发布），上游最新 GA 为 `0.34.0`
-  （2026-12-29 发布），升级需同步修改 Ubuntu 与 Windows 的 `QWEN_CODE_VERSION`。
+- Qwen Code 当前锁定 `0.31.1`（2026-12-24 发布），上游最新 GA 为 `0.35.1`
+  （2026-12-31 发布），升级需同步修改 Ubuntu 与 Windows 的 `QWEN_CODE_VERSION`。
 - `MirrorProxy` 上游仓库为 `inbjo/MirrorProxy`，自建修复版标签
   `v1.7.2-ext11`（基于上游 `v1.7.2`）用于修正上游原版问题；版本线比较仍按
   上游 `1.7.2` 计。上游 `1.7` 线最新为 `1.7.3`，并已发布 `1.8.5`
